@@ -1,7 +1,9 @@
 import 'dart:ui' show PathMetric;
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../routes/app_routes.dart';
 import '../services/financial_service.dart';
 import '../theme/app_theme.dart';
@@ -92,8 +94,16 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
                     children: [
                       _buildHeroSection(wide: wide, hPad: hPad),
                       _buildStatsRibbon(wide: wide, medium: medium, hPad: hPad),
-                      _buildServicesBento(wide: wide, medium: medium, hPad: hPad),
-                      _buildFeaturesSection(wide: wide, medium: medium, hPad: hPad),
+                      _buildServicesBento(
+                        wide: wide,
+                        medium: medium,
+                        hPad: hPad,
+                      ),
+                      _buildFeaturesSection(
+                        wide: wide,
+                        medium: medium,
+                        hPad: hPad,
+                      ),
                       _buildHowItWorks(wide: wide, medium: medium, hPad: hPad),
                       _buildPortalsSplit(wide: wide, hPad: hPad),
                       _buildFooter(wide: wide, hPad: hPad),
@@ -119,7 +129,9 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
       decoration: BoxDecoration(
         color: AppColors.bgLight.withValues(alpha: 0.96),
         border: Border(
-          bottom: BorderSide(color: AppColors.primaryDark.withValues(alpha: 0.10)),
+          bottom: BorderSide(
+            color: AppColors.primaryDark.withValues(alpha: 0.10),
+          ),
         ),
       ),
       child: Center(
@@ -144,13 +156,18 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                'TezRider Portal',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primaryDark,
-                  letterSpacing: -0.3,
+              Flexible(
+                fit: FlexFit.loose,
+                child: Text(
+                  medium ? 'TezRider Portal' : 'TezRider',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: medium ? 18 : 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primaryDark,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               if (medium) ...[
@@ -164,32 +181,40 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
                 _navLink('Portals', () => _scrollTo(_portalsKey)),
               ],
               const Spacer(),
-              TextButton(
-                onPressed: () => _openLogin(),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primaryDark,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              if (medium) ...[
+                TextButton(
+                  onPressed: () => _openLogin(),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primaryDark,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                  ),
+                  child: const Text(
+                    'Sign In',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
                 ),
-                child: const Text(
-                  'Sign In',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                ),
-              ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ],
               ElevatedButton(
                 onPressed: () => _openLogin(),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  minimumSize: const Size(124, 44),
+                  minimumSize: Size(medium ? 124 : 0, medium ? 44 : 40),
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: medium ? 20 : 16,
+                    vertical: 12,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
-                child: const Text(
-                  'Get Started',
+                child: Text(
+                  medium ? 'Get Started' : 'Sign In',
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
                 ),
               ),
@@ -302,7 +327,10 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
                 foregroundColor: AppColors.bgLight,
                 minimumSize: const Size(180, 50),
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 15,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(999),
                 ),
@@ -321,7 +349,10 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
                   width: 1.3,
                 ),
                 minimumSize: const Size(148, 50),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 15,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(999),
                 ),
@@ -361,9 +392,7 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          Positioned.fill(
-            child: CustomPaint(painter: _RouteMapPainter()),
-          ),
+          Positioned.fill(child: CustomPaint(painter: _RouteMapPainter())),
           // Delivery vehicle badge on the road
           Center(
             child: Transform.translate(
@@ -439,16 +468,8 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
                         ),
                       ),
                     ),
-                    Positioned(
-                      bottom: -8,
-                      left: 16,
-                      child: _wheelDot(),
-                    ),
-                    Positioned(
-                      bottom: -8,
-                      right: 16,
-                      child: _wheelDot(),
-                    ),
+                    Positioned(bottom: -8, left: 16, child: _wheelDot()),
+                    Positioned(bottom: -8, right: 16, child: _wheelDot()),
                   ],
                 ),
               ),
@@ -586,11 +607,7 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                left,
-                const SizedBox(height: 30),
-                routePanel,
-              ],
+              children: [left, const SizedBox(height: 30), routePanel],
             ),
     );
   }
@@ -613,7 +630,9 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.primaryDark.withValues(alpha: 0.10)),
+        border: Border.all(
+          color: AppColors.primaryDark.withValues(alpha: 0.10),
+        ),
       ),
       child: Text(
         text,
@@ -632,10 +651,26 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
     required double hPad,
   }) {
     final items = [
-      (_statsLoading ? '...' : _stats.deliveriesDisplay, _stats.deliveriesLabel, true),
-      (_statsLoading ? '...' : _stats.fulfillmentDisplay, 'On-Time Fulfillment', false),
-      (_statsLoading ? '...' : _stats.avgTimeDisplay, _stats.avgTimeLabel, false),
-      (_statsLoading ? '...' : _stats.partnerStoresDisplay, 'Partner Stores', false),
+      (
+        _statsLoading ? '...' : _stats.deliveriesDisplay,
+        _stats.deliveriesLabel,
+        true,
+      ),
+      (
+        _statsLoading ? '...' : _stats.fulfillmentDisplay,
+        'On-Time Fulfillment',
+        false,
+      ),
+      (
+        _statsLoading ? '...' : _stats.avgTimeDisplay,
+        _stats.avgTimeLabel,
+        false,
+      ),
+      (
+        _statsLoading ? '...' : _stats.partnerStoresDisplay,
+        'Partner Stores',
+        false,
+      ),
     ];
 
     return Container(
@@ -658,7 +693,9 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
               child: Row(
                 children: [
                   for (var i = 0; i < items.length; i++) ...[
-                    Expanded(child: _statTile(items[i].$1, items[i].$2, items[i].$3)),
+                    Expanded(
+                      child: _statTile(items[i].$1, items[i].$2, items[i].$3),
+                    ),
                     if (i < items.length - 1)
                       VerticalDivider(
                         color: AppColors.bgLight.withValues(alpha: 0.14),
@@ -824,7 +861,8 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
     );
 
     final pharmacyCard = Container(
-      height: wide ? 202 : 170,
+      height: wide ? 202 : null,
+      constraints: wide ? null : const BoxConstraints(minHeight: 150),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -837,8 +875,8 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: SizedBox(
-              width: wide ? 170 : 114,
-              height: double.infinity,
+              width: wide ? 170 : (medium ? 114 : 92),
+              height: wide ? double.infinity : 118,
               child: _serviceImage(
                 'assets/images/service_pharmacy.jpg',
                 fallbackIcon: Icons.local_pharmacy_rounded,
@@ -847,16 +885,17 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 20),
+          SizedBox(width: medium ? 20 : 14),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   'Pharmacy & Health',
                   style: GoogleFonts.poppins(
-                    fontSize: 20,
+                    fontSize: medium ? 20 : 17,
                     fontWeight: FontWeight.w800,
                     color: AppColors.primaryDark,
                   ),
@@ -893,7 +932,7 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: SizedBox(
-              height: 92,
+              height: medium ? 92 : 80,
               width: double.infinity,
               child: _serviceImage(
                 'assets/images/service_courier.jpg',
@@ -910,6 +949,8 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
               children: [
                 Text(
                   'Parcel Courier',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -949,7 +990,7 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: SizedBox(
-              height: 92,
+              height: medium ? 92 : 80,
               width: double.infinity,
               child: _serviceImage(
                 'assets/images/service_tailoring.jpg',
@@ -966,6 +1007,8 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
               children: [
                 Text(
                   'Tailoring & Retail',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -1151,10 +1194,30 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
     required double hPad,
   }) {
     const steps = [
-      ('01', 'Order Placement', 'Customer confirms COD order from app or cart.', true),
-      ('02', 'Merchant Prep', 'Vendor accepts & prepares order for pickup.', false),
-      ('03', 'Smart Dispatch', 'Nearest CNIC-verified rider auto-assigned.', false),
-      ('04', 'Secure Handoff', 'Photo proof + 6-digit email OTP verification.', false),
+      (
+        '01',
+        'Order Placement',
+        'Customer confirms COD order from app or cart.',
+        true,
+      ),
+      (
+        '02',
+        'Merchant Prep',
+        'Vendor accepts & prepares order for pickup.',
+        false,
+      ),
+      (
+        '03',
+        'Smart Dispatch',
+        'Nearest CNIC-verified rider auto-assigned.',
+        false,
+      ),
+      (
+        '04',
+        'Secure Handoff',
+        'Photo proof + 6-digit email OTP verification.',
+        false,
+      ),
     ];
 
     return Container(
@@ -1409,11 +1472,7 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
               ],
             )
           : Column(
-              children: [
-                adminCard,
-                const SizedBox(height: 18),
-                vendorCard,
-              ],
+              children: [adminCard, const SizedBox(height: 18), vendorCard],
             ),
     );
   }
@@ -1455,8 +1514,8 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
               ),
             ],
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: 0,
             children: [
               TextButton(
                 onPressed: () => _openLogin('vendor'),
