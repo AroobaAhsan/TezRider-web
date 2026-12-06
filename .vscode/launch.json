@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "TezRider Portal (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "chrome",
+      "flutterMode": "debug",
+      "env": {
+        "DART_VM_OPTIONS": "--old_gen_heap_size=2048"
+      }
+    }
+  ]
+}
