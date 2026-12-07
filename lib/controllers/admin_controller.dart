@@ -14,8 +14,6 @@ class AdminController extends GetxController {
 
   var isLoading = true.obs;
 
-  /// Last error from reviewUser (shown inside the review sheet, because a
-  /// snackbar can be hidden behind the bottom sheet).
   final lastError = RxnString();
 
   @override
@@ -52,7 +50,6 @@ class AdminController extends GetxController {
     _supabase.from('disputes').stream(primaryKey: ['id']).listen((data) {
       disputes.value = List<Map<String, dynamic>>.from(data);
     }, onError: (error) {
-      // Real data only: never show fake disputes.
       debugPrint('Error listening to disputes: $error');
       disputes.value = [];
     });
@@ -66,8 +63,6 @@ class AdminController extends GetxController {
     list.refresh();
   }
 
-  /// Admin decision on a rider/vendor application.
-  /// A rider can only be approved once BOTH CNIC images are on file.
   Future<bool> reviewUser(UserModel u, {required bool approve, String? reason}) async {
     if (approve && u.role == 'rider' && !u.hasCnicImages) {
       Get.snackbar('Cannot approve', 'Rider has not uploaded both CNIC images.');
@@ -80,7 +75,6 @@ class AdminController extends GetxController {
     lastError.value = null;
     final decided = approve ? 'approved' : 'rejected';
 
-    // 1) Preferred: server-side check (admin identity, CNIC on file, audit) via RPC.
     try {
       final res = await _supabase.rpc('admin_review_user', params: {
         'p_user_id': int.parse(u.id),
@@ -112,7 +106,6 @@ class AdminController extends GetxController {
       debugPrint('admin_review_user error: $e');
     }
 
-    // 2) Legacy fallback (only when portal_admin_setup.sql has not been run yet).
     try {
       final s = decided;
       List rows;
@@ -123,8 +116,6 @@ class AdminController extends GetxController {
           'reviewed_at': DateTime.now().toUtc().toIso8601String(),
         }).eq('id', u.id).select('id');
       } on PostgrestException catch (e) {
-        // Columns rejection_reason / reviewed_at may not exist yet:
-        // still save the decision itself.
         debugPrint('reviewUser full update failed: ${e.message}');
         rows = await _supabase
             .from('users')
@@ -133,7 +124,6 @@ class AdminController extends GetxController {
             .select('id');
       }
       if (rows.isEmpty) {
-        // No error but nothing changed = blocked by RLS (admin has no UPDATE policy).
         lastError.value =
             'Database blocked the update (RLS). Run fix_admin_review.sql in Supabase.';
         Get.snackbar('Error', lastError.value!);
@@ -155,7 +145,6 @@ class AdminController extends GetxController {
     try {
       if (table == 'users') {
         await _supabase.from(table).update({'verification_status': newStatus}).eq('id', id);
-        // Update on-screen lists right away (don't wait for realtime stream)
         _patchLocalUser(riders, id, newStatus);
         _patchLocalUser(vendors, id, newStatus);
       } else {

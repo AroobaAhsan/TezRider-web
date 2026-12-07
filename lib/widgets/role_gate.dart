@@ -5,11 +5,8 @@ import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 
-/// Route guard that checks the signed-in account's REAL role in the database.
-/// (AuthMiddleware only checks that somebody is logged in, so typing
-/// /#/admin_home with a vendor session used to open the admin panel.)
 class RoleGate extends StatefulWidget {
-  final String role; // 'admin' | 'vendor'
+  final String role;
   final Widget child;
   const RoleGate({super.key, required this.role, required this.child});
 
@@ -20,7 +17,6 @@ class RoleGate extends StatefulWidget {
 class _RoleGateState extends State<RoleGate> {
   late final Future<String?> _check = _verify();
 
-  /// Returns null when allowed, otherwise the reason to show.
   Future<String?> _verify() async {
     final db = Supabase.instance.client;
     final email = db.auth.currentUser?.email;

@@ -7,10 +7,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/store_kind.dart';
 
-/// Vendor add-on management ("Complete your meal"):
-///  * add-on groups (required/optional, min/max) with priced options
-///  * which menu items each group is attached to
-///  * suggested items (other items of the SAME vendor shown with an item)
 class VendorAddonsScreen extends StatefulWidget {
   const VendorAddonsScreen({super.key});
   @override
@@ -25,12 +21,11 @@ class _VendorAddonsScreenState extends State<VendorAddonsScreen> with SingleTick
   String? _error;
   dynamic _vendorId;
 
-  /// Add-ons are only for food and ice cream stores.
   bool _isFood = true;
   List<Map<String, dynamic>> _groups = [];
   List<Map<String, dynamic>> _products = [];
-  final Map<String, Set<String>> _groupProducts = {}; // group id -> product ids
-  final Map<String, Set<String>> _suggested = {}; // product id -> suggested ids
+  final Map<String, Set<String>> _groupProducts = {};
+  final Map<String, Set<String>> _suggested = {};
 
   @override
   void initState() {
@@ -138,7 +133,6 @@ class _VendorAddonsScreenState extends State<VendorAddonsScreen> with SingleTick
     await _load();
   }
 
-  /// Option photo → public `product-images` bucket (same folder as the app).
   Future<String> _uploadPhoto(XFile file) async {
     final bytes = await file.readAsBytes();
     final ext = file.name.contains('.') ? file.name.split('.').last.toLowerCase() : 'jpg';
@@ -152,8 +146,6 @@ class _VendorAddonsScreenState extends State<VendorAddonsScreen> with SingleTick
     return _db.storage.from('product-images').getPublicUrl(path);
   }
 
-  /// One tap: ready-made drinks group attached to the store's food items
-  /// (server function `add_drinks_pack`, same as the app).
   Future<void> _addDrinksPack() async {
     final ok = await Get.dialog<bool>(AlertDialog(
       title: const Text('Add drinks menu?', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -211,7 +203,6 @@ class _VendorAddonsScreenState extends State<VendorAddonsScreen> with SingleTick
         ]),
       );
 
-  /// Small photo of an add-on option (icon when it has none).
   Widget _optionThumb(String? url, {double w = 40, double h = 40}) {
     final u = (url ?? '').trim();
     return ClipRRect(
@@ -229,7 +220,6 @@ class _VendorAddonsScreenState extends State<VendorAddonsScreen> with SingleTick
     );
   }
 
-  // ---------------- groups ----------------
   Future<void> _editGroup({Map<String, dynamic>? g}) async {
     final name = TextEditingController(text: g?['name']?.toString() ?? '');
     final desc = TextEditingController(text: g?['description']?.toString() ?? '');
@@ -296,7 +286,6 @@ class _VendorAddonsScreenState extends State<VendorAddonsScreen> with SingleTick
     await _run(() async => _db.from('addon_groups').delete().eq('id', g['id']), 'Group deleted');
   }
 
-  // ---------------- options ----------------
   Future<void> _editOption(Map<String, dynamic> g, {Map<String, dynamic>? o}) async {
     final name = TextEditingController(text: o?['name']?.toString() ?? '');
     final price = TextEditingController(text: o == null ? '' : '${o['price']}');
@@ -398,7 +387,6 @@ class _VendorAddonsScreenState extends State<VendorAddonsScreen> with SingleTick
       try {
         await save(result);
       } on PostgrestException catch (e) {
-        // image_url column not added yet: save the option without a photo.
         if (e.code != '42703' && e.code != 'PGRST204') rethrow;
         await save(Map<String, dynamic>.from(result)..remove('image_url'));
       }
@@ -413,7 +401,6 @@ class _VendorAddonsScreenState extends State<VendorAddonsScreen> with SingleTick
     await _run(() async => _db.from('addon_options').delete().eq('id', o['id']), 'Option deleted');
   }
 
-  // ---------------- links ----------------
   Future<Set<String>?> _pickItems(String title, List<Map<String, dynamic>> items, Set<String> selected) {
     final picked = {...selected};
     return Get.dialog<Set<String>>(StatefulBuilder(builder: (ctx, set) {
@@ -474,7 +461,6 @@ class _VendorAddonsScreenState extends State<VendorAddonsScreen> with SingleTick
     }, 'Suggestions updated');
   }
 
-  // ---------------- UI ----------------
   @override
   Widget build(BuildContext context) {
     if (!_loading && _error == null && !_isFood) {

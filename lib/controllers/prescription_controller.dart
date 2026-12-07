@@ -12,7 +12,6 @@ class PrescriptionController extends GetxController {
   var isUploading = false.obs;
   var pendingPrescriptions = <Map<String, dynamic>>[].obs;
 
-  /// Upload prescription
   Future<bool> uploadPrescription({
     required String vendorOrderId,
     required String customerId,
@@ -47,7 +46,6 @@ class PrescriptionController extends GetxController {
     }
   }
 
-  /// Record customer declaration for OTC medicines
   Future<bool> recordCustomerDeclaration({
     required String orderId,
     required String customerId,
@@ -67,7 +65,6 @@ class PrescriptionController extends GetxController {
     }
   }
 
-  /// Fetch prescriptions for customer
   Future<void> fetchCustomerPrescriptions(String customerId) async {
     try {
       isLoading.value = true;
@@ -81,7 +78,6 @@ class PrescriptionController extends GetxController {
     }
   }
 
-  /// Fetch pending prescriptions for vendor
   Future<void> fetchPendingPrescriptions(String vendorId) async {
     try {
       isLoading.value = true;
@@ -95,7 +91,6 @@ class PrescriptionController extends GetxController {
     }
   }
 
-  /// Approve prescription
   Future<bool> approvePrescription(
     String prescriptionId,
     String vendorId, {
@@ -109,7 +104,6 @@ class PrescriptionController extends GetxController {
         notes,
       );
       if (result) {
-        // Refresh pending prescriptions
         final vendorIdStr = vendorId.toString();
         await fetchPendingPrescriptions(vendorIdStr);
       }
@@ -122,7 +116,6 @@ class PrescriptionController extends GetxController {
     }
   }
 
-  /// Reject prescription
   Future<bool> rejectPrescription(
     String prescriptionId,
     String vendorId,
@@ -136,7 +129,6 @@ class PrescriptionController extends GetxController {
         reason,
       );
       if (result) {
-        // Refresh pending prescriptions
         final vendorIdStr = vendorId.toString();
         await fetchPendingPrescriptions(vendorIdStr);
       }
@@ -149,7 +141,6 @@ class PrescriptionController extends GetxController {
     }
   }
 
-  /// Check if prescription is approved
   bool isPrescriptionApproved(String? vendorOrderId) {
     if (vendorOrderId == null) return false;
     final presc = prescriptions.firstWhereOrNull(
@@ -158,7 +149,6 @@ class PrescriptionController extends GetxController {
     return presc?.isApproved ?? false;
   }
 
-  /// Check if prescription is pending
   bool isPrescriptionPending(String? vendorOrderId) {
     if (vendorOrderId == null) return false;
     final presc = prescriptions.firstWhereOrNull(
@@ -167,7 +157,6 @@ class PrescriptionController extends GetxController {
     return presc?.isPending ?? false;
   }
 
-  /// Check if prescription is rejected
   bool isPrescriptionRejected(String? vendorOrderId) {
     if (vendorOrderId == null) return false;
     final presc = prescriptions.firstWhereOrNull(
@@ -176,7 +165,6 @@ class PrescriptionController extends GetxController {
     return presc?.isRejected ?? false;
   }
 
-  /// Clear prescription data
   void clearPrescriptionData() {
     currentPrescription.value = null;
     prescriptions.value = [];

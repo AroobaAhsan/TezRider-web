@@ -6,12 +6,6 @@ import '../../../controllers/vendor_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/engaging_ui.dart';
 
-/// Tailors: "Busy / No more bookings" (Eid rush, holidays).
-///
-/// Saved on `tailoring_vendor_profiles` (is_active, busy_until, busy_reason,
-/// avg_days), the same row the mobile app writes. Customers see the shop as
-/// busy and the server refuses bookings up to `busy_until`
-/// (migrations/tailor_busy_and_store_hours.sql).
 class VendorTailorBusyCard extends StatelessWidget {
   final String storeName;
   final VendorController vendorCtrl;
@@ -79,7 +73,6 @@ class VendorTailorBusyCard extends StatelessWidget {
     DateTime? busyUntil;
     int avgDays = 4;
 
-    // The server copy is what customers see.
     try {
       final row = await _db
           .from('tailoring_vendor_profiles')
@@ -209,7 +202,6 @@ class VendorTailorBusyCard extends StatelessWidget {
                     'avg_days': avgDays,
                   }, onConflict: 'vendor_id');
                 } catch (_) {
-                  // Busy columns not migrated yet: keep the old behaviour.
                   try {
                     await _db.from('tailoring_vendor_profiles').upsert({
                       ...base,

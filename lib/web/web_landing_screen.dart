@@ -10,13 +10,6 @@ import '../theme/app_theme.dart';
 
 part 'landing/landing_widgets.dart';
 
-/// Starting Pre-Login Landing Page for TezRider Web Portal.
-///
-/// Mirrors the clean bento + route-hero + dark-stats + interactive-feature +
-/// 01-04 timeline + Admin/Vendor split layout using TezRider's consistent
-/// Forest Green (`AppColors.primary` / `primaryDark`), Ivory (`AppColors.bgLight`),
-/// Mint (`AppColors.primarySurface`), Warm Accent (`AppColors.accent`), and
-/// Admin Blue (`AppColors.roleAdmin`) design tokens.
 class WebLandingScreen extends StatefulWidget {
   const WebLandingScreen({super.key});
 
@@ -139,7 +132,6 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
           constraints: const BoxConstraints(maxWidth: 1224),
           child: Row(
             children: [
-              // Shield brand badge
               ClipPath(
                 clipper: _ShieldClipper(),
                 child: Container(
@@ -393,7 +385,6 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
       child: Stack(
         children: [
           Positioned.fill(child: CustomPaint(painter: _RouteMapPainter())),
-          // Delivery vehicle badge on the road
           Center(
             child: Transform.translate(
               offset: const Offset(-10, -14),
@@ -475,7 +466,6 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
               ),
             ),
           ),
-          // Origin pill
           Positioned(
             left: 24,
             bottom: 28,
@@ -514,7 +504,6 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
               ),
             ),
           ),
-          // Destination pill
           Positioned(
             right: 24,
             top: 26,
@@ -553,7 +542,6 @@ class _WebLandingScreenState extends State<WebLandingScreen> {
               ),
             ),
           ),
-          // ETA card
           Positioned(
             right: 24,
             bottom: 26,

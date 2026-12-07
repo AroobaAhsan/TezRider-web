@@ -5,7 +5,7 @@ class PrescriptionModel {
   final String? customerId;
   final String? productId;
   final String prescriptionImageUrl;
-  final String status; // pending, approved, rejected, not_required
+  final String status;
   final String? vendorNotes;
   final bool customerDeclarationAccepted;
   final DateTime? declarationTimestamp;

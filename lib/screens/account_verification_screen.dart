@@ -256,7 +256,6 @@ class _AccountVerificationScreenState extends State<AccountVerificationScreen> {
 
   Future<void> _pickDocument(String kind) async {
     if (kind == 'licence_doc' && _docLocked('driving_licence')) return _requestReplacement('driving_licence');
-    // The number is needed first so the photo can be matched against it.
     if (kind == 'vehicle_doc' && !VerificationService.isValidPlate(_vehicleReg.text)) {
       _toast('Enter your vehicle number plate first, then upload the registration document.');
       return;
@@ -273,8 +272,6 @@ class _AccountVerificationScreenState extends State<AccountVerificationScreen> {
     if (img == null) return;
     setState(() => _saving = true);
 
-    // Automatic first check: is this really the document, is it readable,
-    // and does the number on it match what was entered? (Admin still reviews.)
     if (kind == 'vehicle_doc' || kind == 'licence_doc') {
       final isVehicle = kind == 'vehicle_doc';
       final check = await DocumentCheckService.check(
@@ -298,7 +295,7 @@ class _AccountVerificationScreenState extends State<AccountVerificationScreen> {
           _toast('This driving licence expired on ${DateFormat('dd MMM yyyy').format(check.expiry!)}. Please upload your renewed licence.');
           return;
         }
-        _licenceExpiry ??= check.expiry; // fill the date printed on the card
+        _licenceExpiry ??= check.expiry;
       }
     }
 
@@ -372,7 +369,6 @@ class _AccountVerificationScreenState extends State<AccountVerificationScreen> {
     }
     setState(() => _saving = true);
     try {
-      // Riders and vendors both provide a CNIC (admin requirement).
       final cnicChanged = !_docLocked('cnic') &&
           _cnic.text.trim().isNotEmpty && Privacy.formatCnic(_cnic.text) != (_initialCnic ?? '');
       if (cnicChanged && !await _confirmReverification()) return false;
@@ -400,8 +396,6 @@ class _AccountVerificationScreenState extends State<AccountVerificationScreen> {
           await _saveRiderRow({...vehicle, 'vehicle_color': _vehicleColor.text.trim()});
         } on PostgrestException catch (e) {
           if (e.message.contains('licence_')) {
-            // Database is missing the licence columns: save everything else
-            // and say exactly what the admin must run.
             vehicle.remove('licence_number');
             vehicle.remove('licence_expiry');
             try {

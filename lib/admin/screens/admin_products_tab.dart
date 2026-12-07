@@ -5,9 +5,6 @@ import '../../widgets/engaging_ui.dart';
 import '../controllers/admin_ops_controller.dart';
 import '../widgets/admin_common.dart';
 
-/// Admin view of every product, with the vendor and store it belongs to.
-/// products.vendor_id = users.id of the vendor; store details come from the
-/// `vendors` table (matched on user_id).
 class AdminProductsTab extends StatefulWidget {
   const AdminProductsTab({super.key});
   @override
@@ -18,12 +15,10 @@ class _AdminProductsTabState extends State<AdminProductsTab> {
   final ops = Get.find<AdminOpsController>();
   String _filter = 'all';
   String _q = '';
-  // products whose picture failed to load (mock / broken rows) -> hidden
   final Set<String> _broken = {};
 
   String _s(dynamic v) => v?.toString().trim() ?? '';
 
-  /// Everything the admin wants to know about the vendor behind a product.
   _VendorInfo _vendor(Map<String, dynamic> p) {
     final vid = _s(p['vendor_id']);
     final user = ops.userById(vid);
@@ -48,12 +43,9 @@ class _AdminProductsTabState extends State<AdminProductsTab> {
     );
   }
 
-  /// Only real products uploaded by vendors to Supabase Storage (hide mock/seed rows).
   bool _hasImage(Map<String, dynamic> p) =>
       isVendorUploadedProduct(p) && _imgUrl(p['image_url']).isNotEmpty;
 
-  /// Cleans the stored value: takes the first link if several are stored,
-  /// trims quotes/brackets/spaces and encodes unsafe characters.
   String _imgUrl(dynamic raw) {
     var u = _s(raw).replaceAll(RegExp(r'''[\[\]"']'''), '');
     if (u.contains(',')) u = u.split(',').first.trim();
@@ -115,7 +107,6 @@ class _AdminProductsTabState extends State<AdminProductsTab> {
         ),
         const SizedBox(height: 10),
         Expanded(child: Obx(() {
-          // touch both observables so the list rebuilds when either changes
           ops.stores.length;
           ops.allUsers.length;
           final list = ops.products.where(_match).toList();
@@ -145,9 +136,7 @@ class _AdminProductsTabState extends State<AdminProductsTab> {
       child: Image.network(
         url,
         width: size, height: size, fit: BoxFit.cover,
-        // decode small thumbnails only -> faster than full-size images
         cacheWidth: (size * 3).round(),
-        // <img> tag fallback: shows images even when the host has no CORS headers
         webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
         loadingBuilder: (_, child, prog) => prog == null ? child : ph,
         errorBuilder: (_, _, _) {

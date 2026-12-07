@@ -260,7 +260,6 @@ class VerificationService {
     required bool hasCnicFront,
     required bool hasCnicBack,
   }) =>
-      // Vendors need the owner's CNIC (admin requirement); no business registration document.
       [
         ProfileChecklistItem('owner', 'Owner details', done: _filled(name) && _filled(phone)),
         ProfileChecklistItem('profile_picture', 'Owner profile picture', done: hasOwnerPhoto),

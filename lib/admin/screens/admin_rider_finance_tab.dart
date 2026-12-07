@@ -9,8 +9,6 @@ import '../controllers/admin_ops_controller.dart';
 import '../widgets/admin_common.dart';
 import '../widgets/commission_settings_dialog.dart';
 
-/// Admin > Finance > Riders: delivery earnings, commission, COD cash and payouts
-/// per rider, based on the orders each rider delivered.
 class AdminRiderFinanceTab extends StatefulWidget {
   const AdminRiderFinanceTab({super.key});
   @override
@@ -266,8 +264,6 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
     );
   }
 
-  // ───────────── riders ─────────────
-
   Widget _ridersSection(bool wide) {
     final rows = _rows;
     return Column(
@@ -379,8 +375,6 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
       ),
     );
   }
-
-  // ───────────── payouts ─────────────
 
   Widget _payoutsSection() {
     final list = _payouts.where((p) {
@@ -507,8 +501,6 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
       ),
     );
   }
-
-  // ───────────── dialogs ─────────────
 
   Future<void> _createPayout(RiderFinanceRow r) async {
     const methods = ['Bank transfer', 'JazzCash', 'Easypaisa', 'Cash', 'Other'];
@@ -658,8 +650,6 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
         ));
   }
 
-  // ───────────── sheets ─────────────
-
   Future<void> _openHistory(RiderFinanceRow r) async {
     await Get.bottomSheet(
       _RiderSheet(
@@ -719,7 +709,6 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
       );
 }
 
-/// One delivered order with the rider's earning and its settlement state.
 class RiderOrderTile extends StatelessWidget {
   final RiderEarningOrder order;
   const RiderOrderTile({super.key, required this.order});

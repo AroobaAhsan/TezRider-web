@@ -1,9 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../utils/value_parsing.dart';
 
-/// Rider earnings, commission, COD cash and payouts.
-/// Server side: rider_payouts_migration.sql (same database for app + portal).
-
 const String kRiderFinanceNotInstalled =
     'Rider payout module is not installed on the database yet. '
     'Run rider_payouts_migration.sql in the Supabase SQL editor.';
@@ -13,13 +10,10 @@ class RiderFinanceRow {
   final int orders, codOrders, onlineOrders;
   final double gross, commission, net;
 
-  /// Earnings the rider kept from COD cash (already received).
   final double codKept;
 
-  /// Online-order earnings: not in a payout / in a pending payout / paid out.
   final double unpaid, inProcess, paidOut;
 
-  /// COD cash still with the rider (owed to the company), all time.
   final double codCashCollected, codDue, codSettled;
 
   const RiderFinanceRow({
@@ -60,7 +54,6 @@ class RiderFinanceRow {
         codSettled: asDouble(j['cod_settled']),
       );
 
-  /// Received by the rider: paid-out online earnings + earnings kept from COD.
   double get paid => round2(paidOut + codKept);
 
   String get displayName => name.isNotEmpty ? name : 'Rider #$riderUserId';
@@ -166,7 +159,6 @@ class RiderEarningOrder {
         payoutStatus: j['payout_status']?.toString(),
       );
 
-  /// kept_cod | unpaid | in_process | paid
   String get settlement {
     if (isCod) return 'kept_cod';
     if (payoutId == null) return 'unpaid';
@@ -225,7 +217,6 @@ class RiderFinanceService {
     }
   }
 
-  /// Null when the module is not installed yet.
   static Future<RiderFinanceRow?> mySummary() async {
     try {
       final res = await _db.rpc('get_my_rider_finance_summary');
@@ -289,7 +280,6 @@ class RiderFinanceService {
         'p_note': note,
       });
 
-  /// COD cash handed over by the rider (existing admin_record_cod_settlement).
   static Future<RiderFinanceResult> recordCodCash({
     required String riderUserId,
     required double amount,

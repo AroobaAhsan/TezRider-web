@@ -11,7 +11,7 @@ class ChatController extends GetxController {
 
   RealtimeChannel? _subscription;
   int? currentRoomId;
-  int? currentUserBigintId; // BIGINT from public.users
+  int? currentUserBigintId;
 
   @override
   void onInit() {
@@ -35,7 +35,6 @@ class ChatController extends GetxController {
     isLoading.value = true;
     messages.clear();
 
-    // Real Supabase room.
     if (currentUserBigintId == null) await _fetchCurrentUserBigintId();
 
     final data = await _supabase
@@ -71,7 +70,6 @@ class ChatController extends GetxController {
     if (currentRoomId == null) return;
     if (text.trim().isEmpty && imageUrl == null) return;
 
-    // Mock room — add message locally without Supabase.
     if (currentRoomId! < 0) {
       final newMsg = ChatMessage(
         id: 9000 + messages.length,
@@ -85,7 +83,6 @@ class ChatController extends GetxController {
       return;
     }
 
-    // Real room — persist to Supabase.
     if (currentUserBigintId == null) await _fetchCurrentUserBigintId();
     if (currentUserBigintId == null) return;
 

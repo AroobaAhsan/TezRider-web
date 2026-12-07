@@ -9,7 +9,6 @@ import '../../theme/app_theme.dart';
 import 'widgets/settings_form.dart';
 import '../../controllers/auth_controller.dart';
 
-/// Account Settings: contact details and password for the signed-in vendor.
 class VendorAccountScreen extends StatefulWidget {
   const VendorAccountScreen({super.key});
   @override
@@ -102,7 +101,6 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
 
     setState(() => _savingPw = true);
     try {
-      // prove the current password first
       await _db.auth.signInWithPassword(email: _email, password: cur);
     } on AuthException {
       if (mounted) {

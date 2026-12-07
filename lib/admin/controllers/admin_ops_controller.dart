@@ -6,8 +6,6 @@ import '../../services/financial_service.dart';
 import '../models/admin_models.dart';
 import '../repository/admin_repository.dart';
 
-/// Returns true only for real vendor-uploaded products (excluding seeded/mock
-/// rows that use external placeholder URLs like source.unsplash.com).
 bool isVendorUploadedProduct(Map<String, dynamic> p) {
   if (p['is_deleted'] == true) return false;
   var url = (p['image_url']?.toString().trim() ?? '')
@@ -24,7 +22,6 @@ bool isVendorUploadedProduct(Map<String, dynamic> p) {
   return lower.contains('supabase.co/storage/') || lower.contains('product-images');
 }
 
-/// Phase 1 admin operations: customers, orders, disputes, account status.
 class AdminOpsController extends GetxController {
   final AdminRepository repo = AdminRepository();
 
@@ -32,13 +29,11 @@ class AdminOpsController extends GetxController {
   final orders = <AdminOrder>[].obs;
   final disputes = <AdminDispute>[].obs;
   final products = <Map<String, dynamic>>[].obs;
-  /// vendor store rows keyed by users.id (vendors.user_id)
   final stores = <String, Map<String, dynamic>>{}.obs;
   final loading = true.obs;
 
-  // Filter chips shared between the dashboard overview cards and the tabs.
-  final ordersFilter = 'live'.obs;      // live | all | delivered | cancelled | voided
-  final disputesFilter = 'open'.obs;    // open | resolved | all
+  final ordersFilter = 'live'.obs;
+  final disputesFilter = 'open'.obs;
   final error = RxnString();
 
   final feeConfig = const FeeConfig().obs;
@@ -103,7 +98,6 @@ class AdminOpsController extends GetxController {
       l.sort((a, b) => (b.createdAt ?? DateTime(2000)).compareTo(a.createdAt ?? DateTime(2000)));
       disputes.value = l;
     });
-    // Only real products uploaded by vendors to Supabase Storage (hide mock/seed rows).
     _listen(repo.productsStream(),
         (rows) => products.value = rows.where(isVendorUploadedProduct).toList());
     _listen(repo.vendorsStream(), (rows) {
@@ -166,7 +160,6 @@ class AdminOpsController extends GetxController {
     }));
   }
 
-  /// One-shot reload (used after an action, in case realtime is off).
   Future<void> reload() async {
     try {
       allUsers.value = (await repo.fetch('users')).map((e) => UserModel.fromJson(e)).toList();
@@ -176,7 +169,6 @@ class AdminOpsController extends GetxController {
     } catch (_) {}
   }
 
-  /// Runs an action; returns null on success or the real error message.
   Future<String?> _run(Future<void> Function() f) async {
     try {
       await f();

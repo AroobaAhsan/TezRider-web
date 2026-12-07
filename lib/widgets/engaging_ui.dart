@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// Soft rounded white surface card with subtle border and hover elevation.
 class PortalSurfaceCard extends StatefulWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -72,8 +71,6 @@ class _PortalSurfaceCardState extends State<PortalSurfaceCard> {
   }
 }
 
-/// Layered pastel icon badge with subtle gradient, crisp border, and optional
-/// mini corner badge or live dot — inspired by modern Dribbble UI icons.
 class EngagingIconBadge extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -159,8 +156,6 @@ class EngagingIconBadge extends StatelessWidget {
   }
 }
 
-/// Circular quick action button with label underneath (matches the Call /
-/// Message / Video / More circular icon buttons in the reference dashboard).
 class QuickCircleAction extends StatefulWidget {
   final IconData icon;
   final String label;
@@ -275,8 +270,6 @@ class _QuickCircleActionState extends State<QuickCircleAction> {
   }
 }
 
-/// Modern KPI metric card with engaging icon badge, value, optional delta pill,
-/// and subtle mini sparkline.
 class MetricStatCard extends StatelessWidget {
   final String label;
   final String value;
@@ -302,8 +295,6 @@ class MetricStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
-      // Narrow cards (phones, small windows, 4-col grid on mid-size screens)
-      // get tighter padding/sizes so nothing overflows.
       final compact = c.maxWidth.isFinite && c.maxWidth < 190;
       final showSpark = sparkline != null &&
           sparkline!.length >= 2 &&
@@ -448,7 +439,6 @@ class _MiniSparkPainter extends CustomPainter {
       old.data != data || old.color != color;
 }
 
-/// Clean status pill with tiny indicator dot.
 class StatusPillBadge extends StatelessWidget {
   final String label;
   final Color color;
@@ -499,7 +489,6 @@ class StatusPillBadge extends StatelessWidget {
   }
 }
 
-/// Section header with icon badge, title, subtitle, and optional trailing widget.
 class PortalSectionHeader extends StatelessWidget {
   final String title;
   final String? subtitle;

@@ -24,7 +24,6 @@ class AppRoutes {
     GetPage(
       name: vendorHome,
       page: () {
-        // The prescription review screen expects this controller to exist.
         if (!Get.isRegistered<PrescriptionController>()) {
           Get.put(PrescriptionController());
         }

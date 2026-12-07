@@ -1,7 +1,3 @@
-// Smoke test for the portal's route table.
-// (Replaces the default Flutter counter template, which referenced a `MyApp`
-// class that does not exist in this project and failed to compile.)
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tezrider_portal/middleware/auth_middleware.dart';
 import 'package:tezrider_portal/routes/app_routes.dart';

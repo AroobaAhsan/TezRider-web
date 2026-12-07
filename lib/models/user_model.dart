@@ -11,7 +11,7 @@ class UserModel {
   final String? rejectionReason;
   final String? cnicFrontPath;
   final String? cnicBackPath;
-  final String accountStatus; // active | suspended | blocked
+  final String accountStatus;
   final String? statusReason;
   final String? storeName;
 

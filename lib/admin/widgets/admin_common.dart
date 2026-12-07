@@ -57,7 +57,6 @@ String adminDate(DateTime? d) {
   return '${d.day} ${months[d.month - 1]} ${d.year} · $h12:$min $ampm';
 }
 
-/// Asks for a mandatory reason. Returns the trimmed text or null if cancelled.
 Future<String?> askReason({
   required String title,
   required String message,
@@ -126,7 +125,6 @@ class _ReasonDialogState extends State<_ReasonDialog> {
   }
 }
 
-/// Rounded white sheet container used by the admin bottom sheets.
 class AdminSheet extends StatelessWidget {
   final List<Widget> children;
   const AdminSheet({super.key, required this.children});

@@ -199,7 +199,6 @@ void main() {
         }),
         'delivered',
       );
-      // Preparing is its own step now (same as the app).
       expect(
         VendorController.resolveEffectiveStatus({
           'status': 'preparing',
@@ -207,7 +206,6 @@ void main() {
         }),
         'preparing',
       );
-      // Rider stages written on the order win over the store's own part.
       expect(
         VendorController.resolveEffectiveStatus({
           'status': 'ready_for_pickup',
@@ -215,7 +213,6 @@ void main() {
         }),
         'rider_assigned',
       );
-      // This store is ready, other stores in the order are not.
       expect(
         VendorController.resolveEffectiveStatus({
           'status': 'ready_for_pickup',
@@ -244,7 +241,6 @@ void main() {
       expect(VendorController.canTransitionVendorOrder('accepted', 'preparing'), true);
       expect(VendorController.canTransitionVendorOrder('accepted', 'ready'), true);
       expect(VendorController.canTransitionVendorOrder('preparing', 'ready'), true);
-      // Delivery is completed by the rider after the customer's OTP, never by the store.
       expect(VendorController.canTransitionVendorOrder('on_the_way', 'delivered'), false);
       expect(VendorController.canTransitionVendorOrder('delivered', 'pending'), false);
     });

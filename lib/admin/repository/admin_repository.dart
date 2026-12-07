@@ -2,8 +2,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/admin_models.dart';
 import '../../utils/product_variants.dart';
 
-/// All admin database access lives here (no UI code), so a future web
-/// portal can reuse this file unchanged.
 class AdminRepository {
   final SupabaseClient _db = Supabase.instance.client;
 
@@ -14,9 +12,6 @@ class AdminRepository {
   Stream<List<Map<String, dynamic>>> disputesStream() =>
       _db.from('disputes').stream(primaryKey: ['id']);
 
-  /// Products / vendors do NOT need Realtime: load once, then refresh every
-  /// 15s. (Supabase .stream() throws RealtimeSubscribeException when the table
-  /// is not in the `supabase_realtime` publication.)
   Stream<List<Map<String, dynamic>>> productsStream() => _poll('products');
   Stream<List<Map<String, dynamic>>> vendorsStream() => _poll('vendors');
 
@@ -31,7 +26,6 @@ class AdminRepository {
     return List<Map<String, dynamic>>.from(rows);
   }
 
-  // ---- secure server-side actions (SECURITY DEFINER functions) ----
   Future<void> setUserStatus(String userId, String status, String reason) =>
       _db.rpc('admin_set_user_status', params: {
         'p_user_id': int.parse(userId), 'p_status': status, 'p_reason': reason,
@@ -48,7 +42,6 @@ class AdminRepository {
         'p_reason': reason,
       });
 
-  /// 'complete' = close the order after review, 'redeliver' = reopen with a new OTP.
   Future<void> resolveDeliveryException(String orderId, String decision, String notes) async {
     final r = await _db.rpc('admin_resolve_delivery_exception', params: {
       'p_order_id': int.parse(orderId), 'p_decision': decision, 'p_notes': notes,
@@ -63,7 +56,6 @@ class AdminRepository {
         'p_dispute_id': int.parse(id), 'p_resolution': resolution, 'p_reason': reason,
       });
 
-  // ---- read helpers ----
   Future<List<AuditEntry>> history(String targetType, String targetId) async {
     try {
       final rows = await _db
@@ -79,7 +71,6 @@ class AdminRepository {
     }
   }
 
-  /// Items of an order: vendor_orders -> order_items -> products.
   Future<List<Map<String, dynamic>>> orderItems(String orderId) async {
     try {
       Future<List> fetch(String itemCols) => _db
@@ -90,7 +81,6 @@ class AdminRepository {
       try {
         rows = await fetch('quantity, price_at_time, selected_size, selected_color, products(name)');
       } catch (_) {
-        // Size / colour columns not added yet.
         rows = await fetch('quantity, price_at_time, products(name)');
       }
       final out = <Map<String, dynamic>>[];

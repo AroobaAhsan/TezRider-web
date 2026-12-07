@@ -25,7 +25,6 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
   String? _error;
   List<ShopCategory> _cats = CategoryService.fallback;
 
-  // bulk selection
   bool _selecting = false;
   bool _isFood = false;
   final Set<dynamic> _selected = {};
@@ -50,14 +49,12 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
       final rec = await UserLookup.byEmail(user.email!, columns: 'id');
       if (rec == null) throw 'Your account record was not found.';
       _vendorId = rec['id'] as int?;
-      // Add-ons are only for food and ice cream stores.
       StoreKind.isFoodVendor(_vendorId).then((food) {
         if (mounted && food != _isFood) setState(() => _isFood = food);
       });
 
       List data;
       try {
-        // soft-deleted items stay in the database (old orders reference them) but are hidden here
         data = await _supabase
             .from('products')
             .select()
@@ -94,7 +91,6 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
     _loadProducts();
   }
 
-  /// Soft delete: the row is kept so past orders still show the item.
   Future<void> _softDelete(List<dynamic> ids) async {
     try {
       await _supabase

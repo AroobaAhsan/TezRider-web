@@ -3,22 +3,16 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-
 enum DocCheckStatus { ok, rejected, unavailable }
 
 class DocCheck {
   final DocCheckStatus status;
   final String? message;
-  /// Number printed on the document (plate / licence number), if read.
   final String? number;
   final DateTime? expiry;
   const DocCheck(this.status, {this.message, this.number, this.expiry});
 }
 
-/// First-line automatic check of a rider's vehicle registration document or
-/// driving licence photo (edge function `verify-document`). An admin still
-/// reviews every document; when the check service is unreachable the upload
-/// is allowed and goes to admin review as before.
 class DocumentCheckService {
   static final _db = Supabase.instance.client;
 
@@ -27,11 +21,10 @@ class DocumentCheckService {
     'driving_licence': 'driving licence',
   };
 
-  /// Letters and digits only, upper-case: "lea-1234" -> "LEA1234".
   static String normalise(String s) => s.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
 
   static Future<DocCheck> check({
-    required String type, // vehicle_registration | driving_licence
+    required String type,
     required Uint8List bytes,
     required String fileName,
     String? enteredNumber,
@@ -40,8 +33,6 @@ class DocumentCheckService {
     try {
       final ext = fileName.contains('.') ? fileName.split('.').last.toLowerCase() : 'jpg';
       final mime = ext == 'png' ? 'image/png' : ext == 'webp' ? 'image/webp' : 'image/jpeg';
-      // Portal (web) sends the photo as picked; the 5 MB document limit applies.
-
       final res = await _db.functions.invoke('verify-document', body: {
         'type': type,
         'image': base64Encode(bytes),

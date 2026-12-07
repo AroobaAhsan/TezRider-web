@@ -26,7 +26,6 @@ class ProfileCompletionBanner extends StatefulWidget {
         if (i.payoutStatus == 'rejected') 'Payout account: rejected — please correct it',
       ];
 
-
   @override
   State<ProfileCompletionBanner> createState() => _ProfileCompletionBannerState();
 }
@@ -66,9 +65,6 @@ class _ProfileCompletionBannerState extends State<ProfileCompletionBanner> {
     }
   }
 
-  /// While waiting for Admin: refresh the moment Admin acts (every review
-  /// sends the user a notification), with a slow poll as a fallback when
-  /// realtime is not enabled.
   void _watch(dynamic userId) {
     if (_live == null && userId != null) {
       try {

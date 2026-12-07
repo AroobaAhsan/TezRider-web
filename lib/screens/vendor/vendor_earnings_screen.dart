@@ -10,7 +10,6 @@ import '../../widgets/portal_charts.dart';
 import '../../widgets/vendor_finance_widgets.dart';
 import '../../utils/value_parsing.dart';
 
-/// Payment & Earnings: the vendor's own sales from vendor_orders.
 class VendorEarningsScreen extends StatefulWidget {
   const VendorEarningsScreen({super.key});
   @override
@@ -31,16 +30,14 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
   bool _areaMode = true;
   String? _error;
   List<_Sale> _all = [];
-  String _period = '7d'; // today | 7d | 30d | all
+  String _period = '7d';
 
-  // Commission & payouts (null = module not installed on the database yet).
   MyVendorFinance? _fin;
   List<VendorLedgerEntry> _ledger = [];
   List<VendorPayout> _payouts = [];
   String? _finError;
   bool _showAllLedger = false;
 
-  // Live updates: admin payout / commission changes show up without reload.
   VendorFinanceLive? _live;
   String? _vendorUserId;
 
@@ -114,8 +111,6 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
     if (mounted) setState(() => _loading = false);
   }
 
-  /// Server-calculated commission, net earnings and payouts. Never breaks the
-  /// existing sales view: on any problem it only shows a message.
   Future<void> _loadFinance(String vendorUserId) async {
     _finError = null;
     try {

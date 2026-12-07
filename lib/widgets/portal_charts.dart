@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'engaging_ui.dart';
 
-/// Data point for trend/bar charts.
-/// Default axis / tooltip label: "1.2k" above 1000, whole number otherwise.
 String _formatChartValue(double v, String Function(double)? custom) {
   if (custom != null) return custom(v);
   if (v >= 1000) return '${(v / 1000).toStringAsFixed(1)}k';
@@ -20,7 +18,6 @@ class ChartPoint {
   const ChartPoint(this.label, this.value, {this.tooltip});
 }
 
-/// Segment for multi-slice donut charts.
 class DonutSegment {
   final String label;
   final double value;
@@ -29,8 +26,6 @@ class DonutSegment {
   const DonutSegment(this.label, this.value, this.color, {this.icon});
 }
 
-/// Smooth Bezier area + line chart with dashed grid, gradient fill, and hover
-/// tooltip pill. Zero third-party chart dependencies.
 class SmoothAreaChart extends StatefulWidget {
   final List<ChartPoint> points;
   final Color color;
@@ -145,7 +140,6 @@ class _AreaChartPainter extends CustomPainter {
     final rawMax = points.fold<double>(0, (m, p) => p.value > m ? p.value : m);
     final maxVal = rawMax <= 0 ? 4.0 : rawMax * 1.18;
 
-    // Horizontal dashed grid + Y labels
     final gridPaint = Paint()
       ..color = AppColors.divider
       ..strokeWidth = 1;
@@ -166,7 +160,6 @@ class _AreaChartPainter extends CustomPainter {
       tp.paint(canvas, Offset(0, y - tp.height / 2));
     }
 
-    // Coordinates
     final coords = <Offset>[];
     for (var i = 0; i < points.length; i++) {
       final x = points.length <= 1 ? leftPad + chartW / 2 : leftPad + (i / (points.length - 1)) * chartW;
@@ -175,7 +168,6 @@ class _AreaChartPainter extends CustomPainter {
       coords.add(Offset(x, y));
     }
 
-    // Smooth path
     final linePath = Path();
     for (var i = 0; i < coords.length; i++) {
       if (i == 0) {
@@ -208,7 +200,6 @@ class _AreaChartPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawPath(linePath, linePaint);
 
-    // X-axis labels (thin out if many)
     final labelStep = points.length > 10 ? (points.length / 6).ceil() : 1;
     for (var i = 0; i < points.length; i++) {
       if (i % labelStep == 0 || i == points.length - 1) {
@@ -228,7 +219,6 @@ class _AreaChartPainter extends CustomPainter {
       }
     }
 
-    // Hover guide & dots
     if (hoverIndex != null && hoverIndex! < coords.length) {
       final c = coords[hoverIndex!];
       canvas.drawLine(
@@ -268,7 +258,6 @@ class _AreaChartPainter extends CustomPainter {
       old.points != points || old.color != color || old.hoverIndex != hoverIndex;
 }
 
-/// Capsule bar chart with soft background tracks and hover tooltips.
 class RoundedBarChart extends StatefulWidget {
   final List<ChartPoint> points;
   final Color color;
@@ -397,12 +386,10 @@ class _RoundedBarChartState extends State<RoundedBarChart> {
   }
 }
 
-/// Pastel circular donut gauge card — inspired by the bottom-left reference UI
-/// (ring progress card with centered percentage & title).
 class DonutGaugeCard extends StatelessWidget {
   final String title;
   final String subtitle;
-  final double progress; // 0.0 to 1.0
+  final double progress;
   final String? centerLabel;
   final Color color;
   final Color? tintBackground;
@@ -512,7 +499,6 @@ class _RingGaugePainter extends CustomPainter {
   bool shouldRepaint(covariant _RingGaugePainter old) => old.progress != progress || old.color != color;
 }
 
-/// Multi-segment donut chart with center total KPI and clean legend.
 class MultiSegmentDonutChart extends StatefulWidget {
   final List<DonutSegment> segments;
   final String centerValue;
@@ -624,8 +610,6 @@ class _MultiSegmentDonutChartState extends State<MultiSegmentDonutChart> {
       ],
     );
 
-    // Narrow cards (phone / side columns): legend goes under the ring
-    // instead of being squeezed next to it.
     return LayoutBuilder(
       builder: (context, c) {
         final sideBySide = !c.hasBoundedWidth || c.maxWidth >= widget.size + 18 + 170;

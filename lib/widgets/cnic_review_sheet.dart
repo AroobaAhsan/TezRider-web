@@ -6,8 +6,6 @@ import '../services/cnic_service.dart';
 import '../theme/app_theme.dart';
 import 'image_zoom_dialog.dart';
 
-/// Admin-only sheet: shows the applicant's real details + CNIC front/back so
-/// the admin can compare the photo with the registered name and number.
 class CnicReviewSheet extends StatefulWidget {
   final UserModel user;
   const CnicReviewSheet({super.key, required this.user});
@@ -67,7 +65,6 @@ class _CnicReviewSheetState extends State<CnicReviewSheet> {
   @override
   Widget build(BuildContext context) {
     final isPending = u.verificationStatus == 'pending';
-    // Riders and vendors both upload CNIC photos (vendor_cnic_required_migration.sql).
     final needsImages = u.role == 'rider' || u.role == 'vendor';
     final canApprove = !needsImages || u.hasCnicImages;
 

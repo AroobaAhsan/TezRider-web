@@ -23,7 +23,7 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
     chatCtrl.joinRoom(widget.roomId);
-    
+
     ever(chatCtrl.messages, (_) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scrollCtrl.hasClients) {
@@ -115,7 +115,7 @@ class _ChatScreenState extends State<ChatScreen> {
               );
             }),
           ),
-          
+
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(

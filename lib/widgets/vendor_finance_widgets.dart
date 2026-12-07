@@ -3,9 +3,6 @@ import '../services/vendor_finance_service.dart';
 import '../theme/app_theme.dart';
 import 'engaging_ui.dart';
 
-/// Shared by Admin > Finance and the vendor Payment & Earnings screen.
-
-/// Rs. 12,345.50 (no decimals when whole).
 String fmtRs(double v) {
   final neg = v < 0;
   final totalCents = (v.abs() * 100).round();
@@ -73,7 +70,6 @@ String financeDate(DateTime? d) {
   return '${d.day} ${months[d.month - 1]} ${d.year} · $h12:${d.minute.toString().padLeft(2, '0')} ${d.hour >= 12 ? 'PM' : 'AM'}';
 }
 
-/// One order's commission breakdown (shared by the admin sheet and vendor screen).
 class LedgerEntryTile extends StatelessWidget {
   final VendorLedgerEntry entry;
   const LedgerEntryTile({super.key, required this.entry});

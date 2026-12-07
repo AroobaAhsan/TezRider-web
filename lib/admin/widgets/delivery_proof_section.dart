@@ -8,9 +8,6 @@ import 'admin_common.dart';
 import '../../utils/value_parsing.dart';
 import '../../widgets/image_zoom_dialog.dart';
 
-/// Proof of delivery for dispute handling: live photo, time, GPS, distance from
-/// the customer's address, OTP result, and (for exceptions) the admin decision.
-/// Works for old orders too: they simply show "no proof recorded".
 class DeliveryProofSection extends StatefulWidget {
   final String orderId;
   final String status;
@@ -38,7 +35,7 @@ class _DeliveryProofSectionState extends State<DeliveryProofSection> {
           .order('id', ascending: false)
           .limit(1);
       if (rows.isNotEmpty) proof = Map<String, dynamic>.from(rows.first);
-    } catch (_) {/* table may not exist on older setups */}
+    } catch (_) {}
     return {'order': order, 'proof': proof};
   }
 
@@ -161,8 +158,6 @@ class _DeliveryProofSectionState extends State<DeliveryProofSection> {
   }
 }
 
-/// Shows the proof photo. Tries a short-lived signed URL first (works when the bucket is
-/// private) and falls back to the stored https URL. Never renders non-https links.
 class _ProofPhoto extends StatelessWidget {
   final String url;
   const _ProofPhoto({required this.url});
@@ -176,7 +171,7 @@ class _ProofPhoto extends StatelessWidget {
         return await Supabase.instance.client.storage
             .from(Uri.decodeComponent(m.group(1)!))
             .createSignedUrl(Uri.decodeComponent(m.group(2)!), 600);
-      } catch (_) {/* bucket may be public: use the stored URL */}
+      } catch (_) {}
     }
     return url;
   }

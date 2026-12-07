@@ -2,14 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../utils/value_parsing.dart';
 
-/// Vendor commission, earnings ledger and payout management.
-///
-/// All money figures shown in the portal come from the server
-/// (vendor_commission_ledger + vendor_payouts, see
-/// vendor_commission_payouts_migration.sql). The pure helpers below mirror the
-/// SQL rounding rules so previews and tests match what the database stores.
-
-/// Thrown / reported when the migration has not been run on Supabase yet.
 const String kVendorFinanceNotInstalled =
     'Vendor commission module is not installed on the database yet. '
     'Run vendor_commission_payouts_migration.sql in the Supabase SQL editor.';
@@ -22,8 +14,6 @@ class VendorCommissionSplit {
   const VendorCommissionSplit(this.gross, this.rate, this.commission, this.net);
 }
 
-/// Rounding identical to tz_sync_vendor_ledger():
-/// commission = round(gross * rate / 100, 2); net = gross - commission.
 VendorCommissionSplit computeVendorCommission(double gross, double ratePercent) {
   final g = round2(gross < 0 ? 0 : gross);
   final r = round2(ratePercent.clamp(0.0, 100.0));
@@ -32,8 +22,6 @@ VendorCommissionSplit computeVendorCommission(double gross, double ratePercent) 
   return VendorCommissionSplit(g, r, c, round2(g - c));
 }
 
-/// Mirrors the server's eligibility rule (master order delivered, payment not
-/// failed/refunded, this vendor's part not cancelled/rejected, amount > 0).
 bool isVendorOrderEligibleForEarnings({
   required String orderStatus,
   required String paymentStatus,
@@ -49,7 +37,6 @@ bool isVendorOrderEligibleForEarnings({
   return subTotal > 0;
 }
 
-/// Allowed admin transitions for a ledger-linked payout (same as the RPC).
 bool canTransitionPayout(String from, String to) {
   final f = from.toLowerCase();
   final t = to.toLowerCase();
@@ -181,7 +168,6 @@ class VendorLedgerEntry {
   final String? reversalReason, payoutId;
   final DateTime? earnedAt, reversedAt;
 
-  /// Filled in by the service from the linked payout (null = not in a payout).
   String? payoutStatus;
 
   VendorLedgerEntry({
@@ -221,7 +207,6 @@ class VendorLedgerEntry {
 
   bool get isReversed => status == 'reversed';
 
-  /// unpaid | in_process | paid | reversed | reversed_after_paid
   String get settlement {
     if (isReversed) return payoutStatus == 'completed' ? 'reversed_after_paid' : 'reversed';
     if (payoutId == null) return 'unpaid';
@@ -289,7 +274,6 @@ class VendorCommissionOverride {
   const VendorCommissionOverride(this.vendorUserId, this.percent, this.note);
 }
 
-/// Result of a write RPC: [ok] + human message from the server.
 class FinanceResult {
   final bool ok;
   final String message;
@@ -330,8 +314,6 @@ class VendorFinanceService {
     }
   }
 
-  // ───────────── admin ─────────────
-
   static Future<AdminVendorFinance> adminSummary({DateTime? from, DateTime? to}) async {
     try {
       final res = await _db.rpc('admin_vendor_finance_summary', params: {
@@ -370,7 +352,6 @@ class VendorFinanceService {
   static Future<FinanceResult> setDefaultRate(double percent) =>
       _write('admin_set_vendor_commission_default', {'p_percent': percent});
 
-  /// [percent] null clears the override (vendor goes back to the default).
   static Future<FinanceResult> setVendorRate(String vendorUserId, double? percent, {String? note}) =>
       _write('admin_set_vendor_commission_override', {
         'p_vendor_user_id': int.parse(vendorUserId),
@@ -417,7 +398,6 @@ class VendorFinanceService {
     }
   }
 
-  /// Ledger rows (RLS limits vendors to their own). Payout status is attached.
   static Future<List<VendorLedgerEntry>> ledger({
     String? vendorUserId,
     String? payoutId,
@@ -441,7 +421,7 @@ class VendorFinanceService {
           for (final e in list) {
             if (e.payoutId != null) e.payoutStatus = m[e.payoutId];
           }
-        } catch (_) {/* settlement falls back to "in process" */}
+        } catch (_) {}
       }
       return list;
     } catch (e) {
@@ -449,9 +429,6 @@ class VendorFinanceService {
     }
   }
 
-  // ───────────── vendor ─────────────
-
-  /// Null when the module is not installed (caller keeps the legacy view).
   static Future<MyVendorFinance?> mySummary() async {
     try {
       final res = await _db.rpc('get_my_vendor_finance_summary');

@@ -57,7 +57,7 @@ class _VendorDashboardState extends State<VendorDashboard> {
       if (name != null && name.isNotEmpty && mounted) {
         setState(() => _storeName = name);
       }
-    } catch (_) {/* keep default */}
+    } catch (_) {}
   }
 
   @override
@@ -191,8 +191,6 @@ class _VendorDashboardState extends State<VendorDashboard> {
     );
   }
 
-  // ───────────────────────── DASHBOARD TAB ─────────────────────────
-
   Widget _dashTab() {
     final user = _supabase.auth.currentUser;
     final email = user?.email ?? 'Vendor';
@@ -305,12 +303,9 @@ class _VendorDashboardState extends State<VendorDashboard> {
                 final mainCol = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Missing documents / payout account (same banner as the app).
                     const ProfileCompletionBanner(),
                     _storeHeroBanner(active.length, deliveredCount, cancelledCount),
                     const SizedBox(height: 16),
-                    // Quick controls on Home (same as the app): store open /
-                    // closed with hours, and for tailors the Busy mode.
                     const VendorStoreStatusCard(),
                     Obx(() => vendorCtrl.isTailor.value
                         ? Padding(
@@ -817,7 +812,6 @@ class _VendorDashboardState extends State<VendorDashboard> {
   Widget _chartSwitchChip(String label, bool active, VoidCallback onTap) =>
       ChartToggleChip(label: label, active: active, onTap: onTap, horizontalPadding: 11);
 
-  /// Opens the prescription review screen for this vendor (pharmacies only).
   Future<void> _openPrescriptions([dynamic vendorId]) async {
     var id = vendorId ?? vendorCtrl.currentVendorId.value;
     if (id == null || id.toString().isEmpty) {
@@ -874,8 +868,6 @@ class _VendorDashboardState extends State<VendorDashboard> {
       ),
     );
   }
-
-  // ───────────────────────── ORDERS TAB ─────────────────────────
 
   Widget _ordersTab() {
     return SafeArea(
@@ -969,8 +961,6 @@ class _VendorDashboardState extends State<VendorDashboard> {
     );
   }
 
-  // ───────────────────────── TAILORING TAB ─────────────────────────
-
   Widget _tailoringTab() {
     return SafeArea(
       child: Column(
@@ -996,8 +986,6 @@ class _VendorDashboardState extends State<VendorDashboard> {
       ),
     );
   }
-
-  // ───────────────────────── PROFILE TAB ─────────────────────────
 
   Widget _profileTab() {
     final user = _supabase.auth.currentUser;
@@ -1091,7 +1079,6 @@ class _VendorDashboardState extends State<VendorDashboard> {
                 final r = await Get.to(() => const VendorStoreSettingsScreen());
                 if (r is String && mounted) setState(() => _storeName = r);
               }),
-              // Add-ons are only for food and ice cream stores.
               Obx(() => vendorCtrl.isFoodStore.value
                   ? _profileTile(
                       Icons.add_circle_outline_rounded,

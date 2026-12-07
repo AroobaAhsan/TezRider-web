@@ -2,12 +2,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Keeps a finance screen in sync with whatever the admin changes, on the web
-/// portal and in the mobile app alike (both use the same Supabase project).
-///
-/// Listens to realtime changes on the commission / payout tables and calls
-/// [onChange] (debounced). A periodic refresh is the fallback for projects
-/// where realtime is not enabled on these tables.
 class VendorFinanceLive {
   VendorFinanceLive({
     required this.onChange,
@@ -16,17 +10,14 @@ class VendorFinanceLive {
     this.tables = vendorTables,
   });
 
-  /// Rider finance: payouts, COD cash, orders (rider_id) and fee settings.
   factory VendorFinanceLive.rider({
     required Future<void> Function() onChange,
     String? riderUserId,
   }) =>
       VendorFinanceLive(onChange: onChange, vendorUserId: riderUserId, tables: riderTables);
 
-  /// Called after something changed. Should reload the finance figures.
   final Future<void> Function() onChange;
 
-  /// Limits ledger / payout events to one vendor (null = all, for admin).
   final String? vendorUserId;
   final Duration pollEvery;
 
@@ -35,7 +26,6 @@ class VendorFinanceLive {
   Timer? _poll;
   bool _running = false;
 
-  /// table -> column holding the user id (null = not filtered).
   final Map<String, String?> tables;
 
   static const Map<String, String?> vendorTables = {

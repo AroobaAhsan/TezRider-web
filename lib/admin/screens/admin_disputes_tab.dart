@@ -63,7 +63,6 @@ class _AdminDisputesTabState extends State<AdminDisputesTab> {
       targets.add(_ChatTarget(user: u, roleLabel: roleLabel, displayName: display));
     }
 
-    // Prioritize the party who raised the dispute first
     if (byLower.contains('vendor')) {
       addTarget(vendor, 'Vendor', vendorLabel.isNotEmpty ? vendorLabel : (vendor?.name ?? 'Vendor'));
       addTarget(customer, 'Customer', customer?.name ?? 'Customer');
@@ -130,7 +129,6 @@ class _AdminDisputesTabState extends State<AdminDisputesTab> {
       );
       if (chosen == null) return;
     } else {
-      // Fallback: no user/order attached to this dispute row — pick from directory
       final candidates = ops.allUsers.where((u) => u.role != 'admin').toList();
       if (candidates.isEmpty) {
         adminSnack('No users available to chat with.', error: true);
@@ -215,7 +213,6 @@ class _AdminDisputesTabState extends State<AdminDisputesTab> {
         return;
       }
 
-      // Check existing 1-on-1 room between adminId and targetId
       final existing = await _supabase
           .from('chat_rooms')
           .select('id')
@@ -237,7 +234,7 @@ class _AdminDisputesTabState extends State<AdminDisputesTab> {
             {'room_id': roomId, 'user_id': adminId},
             {'room_id': roomId, 'user_id': targetId},
           ]);
-        } catch (_) {/* participant row may already be handled by trigger */}
+        } catch (_) {}
       }
 
       await Get.to(() => ChatRoomsScreen(
@@ -338,7 +335,6 @@ class _AdminDisputesTabState extends State<AdminDisputesTab> {
         ),
         const SizedBox(height: 10),
         Expanded(child: Obx(() {
-          // Touch orders, users, and stores so cards update as soon as linked data arrives.
           ops.orders.length;
           ops.allUsers.length;
           ops.stores.length;

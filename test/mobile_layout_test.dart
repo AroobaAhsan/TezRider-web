@@ -1,5 +1,4 @@
 // ignore_for_file: depend_on_referenced_packages, deprecated_member_use
-// Landing + login pages must fit phone screens without overflow.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -26,7 +25,6 @@ Future<List<String>> probe(WidgetTester tester, Widget w, Size size) async {
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 300));
   }
-  // scroll through the page to build every section
   for (var i = 0; i < 12; i++) {
     final s = find.byType(Scrollable);
     if (s.evaluate().isEmpty) break;

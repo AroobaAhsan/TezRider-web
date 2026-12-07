@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Sizes and colours a vendor can tick for clothes, shoes, etc.
-/// Stored on `products.sizes` / `products.colors`; the customer's pick is
-/// stored on `order_items.selected_size` / `selected_color`. Same lists as
-/// the mobile app.
 class ProductVariants {
   ProductVariants._();
 
@@ -11,7 +7,6 @@ class ProductVariants {
     'XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size',
   ];
 
-  /// Colour name → swatch. Vendors can also type a custom colour name.
   static const Map<String, Color> presetColors = {
     'Black': Color(0xFF111111),
     'White': Color(0xFFFFFFFF),
@@ -32,7 +27,6 @@ class ProductVariants {
     'Purple': Color(0xFF8E24AA),
   };
 
-  /// Categories where sizes / colours apply (the app's "fashion" family).
   static const _fashionCategories = {
     'shopping', 'fashion', 'clothing', 'clothes', 'thrift', 'preloved', 'pre-loved',
   };
@@ -47,13 +41,11 @@ class ProductVariants {
     return null;
   }
 
-  /// Reads a text array from a database row.
   static List<String> stringList(dynamic raw) {
     if (raw is! List) return const [];
     return raw.map((e) => e?.toString().trim() ?? '').where((e) => e.isNotEmpty).toList();
   }
 
-  /// Short label for order lines, e.g. "Size: M · Colour: Black".
   static String describe({String? size, String? color}) {
     final parts = <String>[
       if (size != null && size.isNotEmpty) 'Size: $size',

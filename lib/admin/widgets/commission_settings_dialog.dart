@@ -4,8 +4,6 @@ import '../../services/financial_service.dart';
 import '../../theme/app_theme.dart';
 import '../controllers/admin_ops_controller.dart';
 
-/// Dialog to edit the company / rider commission split and the customer
-/// submission (service) fee, with a live calculation preview.
 Future<void> showCommissionSettingsDialog(AdminOpsController opsCtrl) async {
   final current = opsCtrl.feeConfig.value;
   final compCtrl = TextEditingController(text: current.companyCommissionPercent.toStringAsFixed(1));

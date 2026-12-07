@@ -5,8 +5,6 @@ import '../controllers/admin_ops_controller.dart';
 import '../models/admin_models.dart';
 import '../widgets/admin_common.dart';
 
-/// Account details + block / suspend / reactivate + status history.
-/// Works for customers, riders and vendors.
 class AdminUserSheet extends StatefulWidget {
   final String userId;
   const AdminUserSheet({super.key, required this.userId});
@@ -54,7 +52,6 @@ class _AdminUserSheetState extends State<AdminUserSheet> {
       final isAdmin = u.role == 'admin';
       final cfg = ops.feeConfig.value;
 
-      // Customer stats
       final custOrders = ops.orders.where((o) => o.userId == u.id).toList();
       final custCompleted = custOrders.where((o) => o.isDeliveredEligible).length;
       final custPending = custOrders.where((o) => o.isLive).length;
@@ -62,7 +59,6 @@ class _AdminUserSheetState extends State<AdminUserSheet> {
       final custSpent = custOrders.where((o) => !o.isVoidOrInactive).fold<double>(0, (a, o) => a + o.amount);
       final custSubFees = custOrders.where((o) => !o.isVoidOrInactive).fold<double>(0, (a, o) => a + o.submissionFee);
 
-      // Rider stats
       final riderOrders = ops.orders.where((o) => o.riderId == u.id).toList();
       final riderCompleted = riderOrders.where((o) => o.isDeliveredEligible).toList();
       final riderPending = riderOrders.where((o) => o.isLive).length;
@@ -71,7 +67,6 @@ class _AdminUserSheetState extends State<AdminUserSheet> {
       final riderCommission = riderCompleted.fold<double>(0, (a, o) => a + o.resolvedCommission(cfg).companyCommission);
       final riderNetEarnings = riderCompleted.fold<double>(0, (a, o) => a + o.resolvedCommission(cfg).riderEarning);
 
-      // Vendor stats (from vendor_orders joined by vendor_id)
       final vOrders = ops.vendorOrders.where((vo) => vo['vendor_id']?.toString() == u.id).toList();
       final vCompleted = vOrders.where((vo) => vo['status'] == 'delivered').length;
       final vPending = vOrders.where((vo) {

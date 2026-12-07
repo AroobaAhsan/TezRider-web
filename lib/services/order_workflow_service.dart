@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Result of a server-side order workflow call.
 class WorkflowResult {
   final bool success;
   final String message;
@@ -22,9 +21,6 @@ class WorkflowResult {
   }
 }
 
-/// Vendor side of the order workflow. Same server functions the mobile app
-/// uses, so an order moves the same way whether the vendor works in the app
-/// or in the portal (accept / reject / preparing / ready → rider search).
 class OrderWorkflowService {
   OrderWorkflowService._();
 
@@ -35,7 +31,6 @@ class OrderWorkflowService {
 
   static int? _id(dynamic v) => v is int ? v : int.tryParse(v?.toString() ?? '');
 
-  /// [action] is one of: accept, reject, preparing, ready.
   static Future<WorkflowResult> vendorUpdate(
     dynamic orderId,
     String action, {

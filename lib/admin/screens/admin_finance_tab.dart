@@ -3,7 +3,6 @@ import '../../theme/app_theme.dart';
 import 'admin_rider_finance_tab.dart';
 import 'admin_vendor_finance_tab.dart';
 
-/// Admin > Finance with a Vendors / Riders switch.
 class AdminFinanceTab extends StatefulWidget {
   const AdminFinanceTab({super.key});
   @override
@@ -11,7 +10,7 @@ class AdminFinanceTab extends StatefulWidget {
 }
 
 class _AdminFinanceTabState extends State<AdminFinanceTab> {
-  int _view = 0; // 0 vendors, 1 riders
+  int _view = 0;
 
   @override
   Widget build(BuildContext context) {

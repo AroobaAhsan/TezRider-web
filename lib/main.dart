@@ -8,7 +8,6 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Same Supabase project as the mobile app.
   await Supabase.initialize(
     url: 'https://arrqsvejrfdbacfwtpcc.supabase.co',
     anonKey:

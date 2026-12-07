@@ -35,7 +35,6 @@ class _VendorPrescriptionReviewScreenState
     await _prescriptionController.fetchPendingPrescriptions(widget.vendorId);
   }
 
-  /// Full-screen, zoomable view so the pharmacist can actually read the prescription.
   void _showFullImage(String url) {
     Get.dialog(
       Dialog(
@@ -267,7 +266,6 @@ class _VendorPrescriptionReviewScreenState
           itemBuilder: (context, index) {
             final prescription = _prescriptionController.pendingPrescriptions[index];
             final prescriptionId = prescription['id']?.toString() ?? '';
-            // Signed link made by PrescriptionService (photos are private).
             final imageUrl = (prescription['view_url'] ?? '').toString();
             final hasStoredPhoto =
                 (prescription['prescription_image_url'] ?? prescription['image_url'] ?? '').toString().trim().isNotEmpty;
@@ -284,7 +282,6 @@ class _VendorPrescriptionReviewScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Prescription Image
                   if (imageUrl.isNotEmpty)
                     ClipRRect(
                       borderRadius:
@@ -337,7 +334,6 @@ class _VendorPrescriptionReviewScreenState
                         ),
                       ]),
                     ),
-                  // Details
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -385,7 +381,6 @@ class _VendorPrescriptionReviewScreenState
                           ),
                         ],
                         const SizedBox(height: 16),
-                        // Action Buttons
                         Row(
                           children: [
                             Expanded(

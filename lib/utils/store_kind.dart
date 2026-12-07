@@ -1,9 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Which kind of store a vendor runs. Add-ons (extra cheese, drinks, toppings
-/// …) are only for food and ice cream stores. The same rule is enforced on the
-/// server by public.tez_vendor_is_food (migrations/addons_food_stores_only.sql).
 class StoreKind {
   StoreKind._();
 
@@ -12,11 +9,8 @@ class StoreKind {
     caseSensitive: false,
   );
 
-  /// True when a category / store type text means a food or ice cream store.
   static bool isFoodText(String? text) => _food.hasMatch((text ?? '').trim());
 
-  /// The store category chosen by the vendor wins. Only when no category is set
-  /// are the product categories and the store name used.
   static Future<bool> isFoodVendor(dynamic vendorId) async {
     if (vendorId == null) return false;
     final db = Supabase.instance.client;

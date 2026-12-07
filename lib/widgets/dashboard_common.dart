@@ -2,16 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../theme/app_theme.dart';
 
-/// Building blocks shared by the admin and vendor dashboards.
-
-/// Dark green gradient of the dashboard hero banners and profile header.
 const LinearGradient kDashboardHeroGradient = LinearGradient(
   colors: [Color(0xFF144819), Color(0xFF1B5E20), Color(0xFF2E7D32)],
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
 );
 
-/// Decoration of the big green banner at the top of each dashboard.
 BoxDecoration dashboardHeroDecoration() => BoxDecoration(
       gradient: kDashboardHeroGradient,
       borderRadius: BorderRadius.circular(24),
@@ -24,7 +20,6 @@ BoxDecoration dashboardHeroDecoration() => BoxDecoration(
       ],
     );
 
-/// "Welcome back" toast shown shortly after a dashboard opens.
 void showDashboardWelcome(State state, {required String message, required IconData icon}) {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     Future.delayed(const Duration(milliseconds: 500), () {
@@ -52,7 +47,6 @@ void showDashboardWelcome(State state, {required String message, required IconDa
   });
 }
 
-/// Small bordered square icon button used in the web header bar.
 class HeaderIconButton extends StatelessWidget {
   final String tooltip;
   final IconData icon;
@@ -80,7 +74,6 @@ class HeaderIconButton extends StatelessWidget {
   }
 }
 
-/// Lays [children] out in equal-width columns: 4 on wide screens, 2 otherwise.
 class ResponsiveCardGrid extends StatelessWidget {
   final bool wide;
   final List<Widget> children;
@@ -103,7 +96,6 @@ class ResponsiveCardGrid extends StatelessWidget {
   }
 }
 
-/// Translucent pill with an icon and caps label, shown on the hero banners.
 class HeroBadgePill extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -137,7 +129,6 @@ class HeroBadgePill extends StatelessWidget {
   }
 }
 
-/// White rounded bar at the bottom of the narrow (mobile) layout.
 class DashboardBottomNav extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Widget child;
@@ -162,7 +153,6 @@ class DashboardBottomNav extends StatelessWidget {
   }
 }
 
-/// One item of [DashboardBottomNav]: an icon that grows a label when selected.
 class BottomNavPill extends StatelessWidget {
   final bool selected;
   final IconData activeIcon;
@@ -224,7 +214,6 @@ class BottomNavPill extends StatelessWidget {
   }
 }
 
-/// Small on/off chip used to switch chart modes (Orders / PKR, 7D / 30D ...).
 class ChartToggleChip extends StatelessWidget {
   final String label;
   final bool active;

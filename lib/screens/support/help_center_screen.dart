@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../chat_rooms_screen.dart';
 
-// Same scheme as the customer home page (emerald / mint / peach).
 const _kPurple  = Color(0xFF1E7A4C);
 const _kBg      = Color(0xFFF4F8F5);
 const _kMint    = Color(0xFFE3F3E8);
@@ -13,7 +12,6 @@ const _kText    = Color(0xFF10231A);
 const _kTextSub = Color(0xFF5F6F66);
 const _kSaffron = Color(0xFFF2994A);
 
-/// The one official Tez Rider support address (used everywhere in the app).
 const kSupportEmail = 'tezrider33@gmail.com';
 
 class HelpCenterScreen extends StatefulWidget {
@@ -132,7 +130,6 @@ class _HelpCenterScreenState extends State<HelpCenterScreen>
         ),
       ),
       body: DecoratedBox(
-        // Mint at the top fading to peach, like the home page.
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -170,7 +167,6 @@ class _HelpCenterScreenState extends State<HelpCenterScreen>
               hintText: 'Search FAQs...'.tr,
               hintStyle: TextStyle(color: _kTextSub, fontSize: 13),
               prefixIcon: Icon(Icons.search_rounded, color: _kPurple.withValues(alpha: 0.6), size: 20),
-              // White box (the app theme would otherwise fill it beige).
               filled: true,
               fillColor: _kCard,
               border: InputBorder.none,
@@ -220,7 +216,6 @@ class _HelpCenterScreenState extends State<HelpCenterScreen>
             style: const TextStyle(color: _kText, fontWeight: FontWeight.w700, fontSize: 14)),
         iconColor: _kPurple,
         collapsedIconColor: _kTextSub,
-        // No divider lines when a question is opened.
         shape: const Border(),
         collapsedShape: const Border(),
         children: [

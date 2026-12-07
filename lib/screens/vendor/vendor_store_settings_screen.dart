@@ -13,8 +13,6 @@ import '../../utils/store_time.dart';
 import '../../controllers/vendor_controller.dart';
 import '../../widgets/errand_location_picker_sheet.dart';
 
-/// Store Settings: shop name, address, map location, open/closed, opening hours and
-/// delivery radius. Pops with the saved store name so the dashboard header can update.
 class VendorStoreSettingsScreen extends StatefulWidget {
   const VendorStoreSettingsScreen({super.key});
   @override
@@ -36,8 +34,6 @@ class _VendorStoreSettingsScreenState extends State<VendorStoreSettingsScreen> {
   bool _msgOk = false;
   bool _hoursAvailable = true;
 
-  /// What the store sells (same list as the app). Tailoring also creates the
-  /// shop profile customers book stitching from.
   String _storeCategory = 'General';
   static const _storeCategories = [
     'General', 'Food', 'Grocery', 'Pharmacy', 'Ice Cream', 'Thrift', 'Preloved', 'Tailoring',
@@ -78,7 +74,7 @@ class _VendorStoreSettingsScreenState extends State<VendorStoreSettingsScreen> {
           _radius = asDouble(r, 10).clamp(1, 50).toDouble();
         }
       } catch (_) {
-        _hoursAvailable = false; // phase 3 columns not installed
+        _hoursAvailable = false;
       }
 
       final v = await _db.from('vendors').select('*').eq('user_id', _id).maybeSingle();
@@ -99,7 +95,6 @@ class _VendorStoreSettingsScreenState extends State<VendorStoreSettingsScreen> {
     if (p != null) setState(() => opening ? _openT = formatStoreTime(p) : _closeT = formatStoreTime(p));
   }
 
-  /// Search an address or drop a pin on the map (same picker as the app).
   Future<void> _pickOnMap() async {
     final picked = await ErrandLocationPickerSheet.pick(
       context,
@@ -195,9 +190,8 @@ class _VendorStoreSettingsScreenState extends State<VendorStoreSettingsScreen> {
         }
       }
       try {
-        await _db.from('users').update({'store_name': name}).eq('id', _id); // keeps the admin approval card in sync
+        await _db.from('users').update({'store_name': name}).eq('id', _id);
       } catch (_) {
-        /* column may not exist */
       }
 
       if (_lat == null) note += ' Tip: set your store location so riders can be matched.';

@@ -2,20 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// ============================================================
-/// DESIGN SYSTEM — TezRider Portal
-/// Forest Green + Warm Cream marketplace visual language.
-/// Purely visual tokens (colors/type/spacing/component themes).
-/// ============================================================
-
 class AppColors {
-  // ---- Brand (Forest Green matching TezRider app) ----
   static const primary = Color(0xFF1B5E20);
   static const primaryDark = Color(0xFF124116);
   static const primaryLight = Color(0xFF2E7D32);
   static const primarySurface = Color(0xFFE6F2E8);
 
-  // Warm orange accent matching Vendor & Featured highlights.
   static const accent = Color(0xFFFF7A00);
   static const accentLight = Color(0xFFFFA347);
   static const accentSurface = Color(0xFFFFF1E5);
@@ -25,13 +17,11 @@ class AppColors {
   static const error = Color(0xFFE11D48);
   static const info = Color(0xFF2563EB);
 
-  // Warm cream / ivory canvas & crisp white cards
   static const bgLight = Color(0xFFFAF6EE);
   static const bgCard = Color(0xFFFFFFFF);
   static const bgSection = Color(0xFFF2EDE3);
   static const cardBorder = Color(0xFFEBE4D8);
 
-  // Pastel icon & bento card accents
   static const pastelLavender = Color(0xFFF1EDFA);
   static const pastelLavenderInk = Color(0xFF7C5DFA);
   static const pastelMint = Color(0xFFE6F4EA);
@@ -43,7 +33,6 @@ class AppColors {
   static const pastelRose = Color(0xFFFDECEF);
   static const pastelRoseInk = Color(0xFFE11D48);
 
-  // Deep navy-charcoal text matching reference app headings
   static const textPrimary = Color(0xFF16132B);
   static const textSecondary = Color(0xFF5F5E72);
   static const textHint = Color(0xFF9392A3);
@@ -56,7 +45,6 @@ class AppColors {
   static const textSecondaryDark = Color(0xFFA6B5A8);
   static const dividerDark = Color(0xFF253C29);
 
-  // ---- Category accents ----
   static const catFood = Color(0xFFE8715A);
   static const catGrocery = Color(0xFF1B5E20);
   static const catPharmacy = Color(0xFFEAB308);
@@ -65,7 +53,6 @@ class AppColors {
   static const catElectronics = Color(0xFF2563EB);
   static const catGifts = Color(0xFFDB2777);
 
-  // ---- Role identity colors ----
   static const roleCustomer = Color(0xFFE91E63);
   static const roleCustomerAccent = Color(0xFFF06292);
   static const roleCustomerSoft = Color(0xFFFFB199);
@@ -106,7 +93,6 @@ class AppColors {
   static final Color headerShape = Colors.white.withValues(alpha: 0.06);
 }
 
-/// Consistent spacing scale.
 class AppSpace {
   static const xs = 4.0;
   static const sm = 8.0;
@@ -117,7 +103,6 @@ class AppSpace {
   static const xxxl = 40.0;
 }
 
-/// Consistent corner-radius scale.
 class AppRadius {
   static const sm = 10.0;
   static const md = 14.0;
@@ -126,7 +111,6 @@ class AppRadius {
   static const pill = 999.0;
 }
 
-/// Soft, consistent elevation shadows.
 class AppShadow {
   static List<BoxShadow> soft = [
     BoxShadow(

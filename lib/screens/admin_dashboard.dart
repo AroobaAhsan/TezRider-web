@@ -28,7 +28,7 @@ class AdminDashboard extends StatefulWidget {
 
 class _AdminDashboardState extends State<AdminDashboard> {
   int _tab = 0;
-  int _chartDays = 7; // 7 | 14 | 30
+  int _chartDays = 7;
   bool _chartRevenueMode = false;
   String _riderFilter = 'all';
   String _riderQuery = '';
@@ -147,8 +147,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
       fontSize: 11.5,
     );
   }
-
-  // ───────────────────────── OVERVIEW TAB ─────────────────────────
 
   Widget _overviewTab() {
     final wide = isWideLayout(context);
@@ -275,8 +273,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   const SizedBox(height: 18),
                   _trendChartCard(dailyPoints, totalOrders, totalRevenue),
                   const SizedBox(height: 16),
-                  // Side by side only when the main column itself has room;
-                  // otherwise the donut legend gets squeezed and overflows.
                   LayoutBuilder(builder: (context, c) {
                     if (wide && c.maxWidth >= 760) {
                       return Row(
@@ -1083,8 +1079,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
-  // ───────────────────────── RIDERS & VENDORS TABS ─────────────────────────
-
   Widget _ridersTab() {
     return Obx(() {
       final list = adminCtrl.riders.where((u) {
@@ -1304,8 +1298,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
       ),
     );
   }
-
-  // ───────────────────────── HELPERS ─────────────────────────
 
   Widget _miniToggleChip(String label, bool active, VoidCallback onTap) =>
       ChartToggleChip(label: label, active: active, onTap: onTap);

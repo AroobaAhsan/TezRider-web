@@ -8,7 +8,6 @@ import '../controllers/admin_ops_controller.dart';
 import '../widgets/admin_common.dart';
 import '../../widgets/vendor_finance_widgets.dart';
 
-/// Admin > Finance: vendor commission settings, earnings, payables and payouts.
 class AdminVendorFinanceTab extends StatefulWidget {
   const AdminVendorFinanceTab({super.key});
   @override
@@ -23,8 +22,8 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
   String? _error;
   AdminVendorFinance _fin = const AdminVendorFinance(0, []);
   List<VendorPayout> _payouts = [];
-  String _period = 'all'; // all | month | 30d | 90d
-  String _payoutFilter = 'open'; // open | completed | failed | all
+  String _period = 'all';
+  String _payoutFilter = 'open';
   String _query = '';
   VendorFinanceLive? _live;
 
@@ -32,8 +31,6 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
   void initState() {
     super.initState();
     _load();
-    // Payouts / commission changed from another admin session or by order
-    // delivery (ledger) refresh this tab silently.
     _live = VendorFinanceLive(onChange: _silentReload)..start();
   }
 
@@ -55,7 +52,7 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
         _payouts = payouts;
         _error = null;
       });
-    } catch (_) {/* keep what is on screen */}
+    } catch (_) {}
   }
 
   (DateTime?, DateTime?) get _range {
@@ -101,8 +98,6 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
     }
   }
 
-  /// Every vendor account (so rates can be set before their first sale),
-  /// merged with the server summary rows.
   List<VendorFinanceRow> get _vendorRows {
     final byId = {for (final v in _fin.vendors) v.vendorUserId: v};
     for (final u in ops.allUsers.where((u) => u.role == 'vendor')) {
@@ -339,8 +334,6 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
         ),
       );
 
-  // ───────────── vendors ─────────────
-
   Widget _vendorsSection(bool wide) {
     final rows = _vendorRows;
     return Column(
@@ -456,8 +449,6 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
       ),
     );
   }
-
-  // ───────────── payouts ─────────────
 
   Widget _payoutsSection() {
     final list = _payouts.where((p) {
@@ -591,8 +582,6 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
       ),
     );
   }
-
-  // ───────────── dialogs & actions ─────────────
 
   Future<double?> _askPercent({required String title, required String message, double? initial, bool allowClear = false}) {
     final c = TextEditingController(text: initial == null ? '' : initial.toStringAsFixed(initial.truncateToDouble() == initial ? 0 : 2));
@@ -788,8 +777,6 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
     await _act(() => VendorFinanceService.updatePayoutStatus(payoutId: p.id, status: status, note: reason));
   }
 
-  // ───────────── detail sheets ─────────────
-
   Future<void> _openVendorHistory(VendorFinanceRow row) async {
     await Get.bottomSheet(
       _FutureSheet(
@@ -825,7 +812,6 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
         load: () async {
           final ledger = await VendorFinanceService.ledger(payoutId: p.id);
           if (ledger.isEmpty && (p.status == 'failed' || p.status == 'cancelled')) {
-            // Failed/cancelled payouts release their orders back to "pending payout".
             return [
               const _SheetEmpty('The orders of this payout were released and can be paid again.'),
             ];

@@ -3,8 +3,6 @@ import '../../services/user_lookup.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../theme/app_theme.dart';
 
-/// Reviews & Ratings: reviews customers left for this vendor
-/// (public.reviews where reviewee_id = vendor user id).
 class VendorReviewsScreen extends StatefulWidget {
   const VendorReviewsScreen({super.key});
   @override

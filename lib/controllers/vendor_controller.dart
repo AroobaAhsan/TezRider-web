@@ -8,12 +8,6 @@ import '../services/user_lookup.dart';
 import '../utils/store_kind.dart';
 import '../utils/value_parsing.dart';
 
-/// Vendor orders, tailoring jobs and store stats.
-///
-/// Order actions (accept / reject / preparing / ready) go through the same
-/// server function the mobile app uses (`vendor_update_order_status`), so the
-/// customer, rider search and timestamps stay in step whichever one the
-/// vendor uses.
 class VendorController extends GetxController {
   final _supabase = Supabase.instance.client;
 
@@ -23,21 +17,16 @@ class VendorController extends GetxController {
   RxBool isLoadingOrders = true.obs;
   Rx<dynamic> currentVendorId = Rx<dynamic>(null);
 
-  /// What kind of store this vendor runs. Decides which sections are shown:
-  /// Prescriptions only for pharmacies, the Tailoring tab only for tailors.
   RxBool isPharmacy = false.obs;
   RxBool isTailor = false.obs;
 
-  /// Food / ice cream store: only these stores get add-ons (same as the app).
   RxBool isFoodStore = false.obs;
 
   RxString totalEarnings = 'PKR 0'.obs;
   RxString averageRating = '—'.obs;
 
-  /// vendor_orders ids with an action in progress (buttons show "Please wait").
   final RxSet<String> busyOrders = <String>{}.obs;
 
-  // Guards initial empty state before first real Supabase fetch completes.
   bool _ordersInitialized = false;
 
   StreamSubscription? _vendorOrdersSub;
@@ -45,7 +34,6 @@ class VendorController extends GetxController {
   StreamSubscription? _tailoringSub;
   Timer? _refreshDebounce;
 
-  // Statuses used by the order workflow (same strings as the app).
   static const pending = 'pending';
   static const accepted = 'accepted';
   static const preparing = 'preparing';
@@ -60,7 +48,6 @@ class VendorController extends GetxController {
   static const cancelled = 'cancelled';
   static const deliveryException = 'delivery_exception';
 
-  /// Order is with the rider side (ready → delivered).
   static const riderStages = {
     'ready',
     readyForPickup,
@@ -72,7 +59,6 @@ class VendorController extends GetxController {
     deliveryException,
   };
 
-  /// Order ended without delivery.
   static bool isFailedStatus(String s) =>
       s == cancelled || s == rejected || s == 'prescription_rejected';
 
@@ -95,8 +81,6 @@ class VendorController extends GetxController {
 
   void _scheduleRefresh(dynamic vendorId) {
     _refreshDebounce?.cancel();
-    // Orders changed (new / delivered / cancelled): refresh the list AND the
-    // earnings + rating cards, so they never disagree with "Delivered Orders".
     _refreshDebounce = Timer(const Duration(milliseconds: 500), () {
       _refreshEnrichedOrders(vendorId);
       loadStats();
@@ -119,7 +103,6 @@ class VendorController extends GetxController {
     }
     final vendorId = userRecord['id'];
 
-    // ── Earnings ──
     try {
       List rows;
       try {
@@ -146,9 +129,6 @@ class VendorController extends GetxController {
       totalEarnings.value = 'PKR 0';
     }
 
-    // ── Rating ──
-    // Server-side store rating (reads every customer's store review, which
-    // row security hides from a direct query).
     try {
       final res = await _supabase.rpc('get_store_rating', params: {'p_vendor_id': vendorId});
       if (res is Map && ((res['count'] as num?) ?? 0) > 0) {
@@ -157,10 +137,8 @@ class VendorController extends GetxController {
         return;
       }
     } catch (_) {
-      // Function not deployed yet: fall back to the queries below.
     }
 
-    // Customers' reviews of this store's products also rate the store.
     try {
       final products = await _supabase
           .from('products')
@@ -196,7 +174,6 @@ class VendorController extends GetxController {
           combined.addAll(rows);
         } catch (_) {}
       }
-      // Store reviews written by customers are keyed by the vendor's users.id.
       try {
         final rows = await _supabase
             .from('reviews')
@@ -250,8 +227,6 @@ class VendorController extends GetxController {
       final vendorId = userRecord['id'];
       currentVendorId.value = vendorId;
       detectStoreKinds();
-      // Streams just tell us *something changed*; the joined data is re-read.
-      // `orders` is watched too: rider stages are written there.
       _vendorOrdersSub?.cancel();
       _vendorOrdersSub = _supabase
           .from('vendor_orders')
@@ -287,9 +262,6 @@ class VendorController extends GetxController {
     }
   }
 
-  /// The status to show for a vendor order: the store's own part
-  /// (`vendor_orders.status`) combined with the whole order
-  /// (`orders.order_status`, where rider stages are written).
   static String resolveEffectiveStatus(Map<String, dynamic> o) {
     final vRaw = (o['status'] ?? 'pending').toString().toLowerCase().trim();
     final master = o['orders'] is Map ? _normalize(o['orders']['order_status']) : '';
@@ -308,12 +280,10 @@ class VendorController extends GetxController {
       case 'placed':
         return pending;
       case 'pending_prescription':
-        // Waits for the pharmacy's prescription review before it can be accepted.
         return 'pending_prescription';
       case 'confirmed':
         return accepted;
       case 'ready_for_pickup':
-        // This store is ready; other stores in the same order are not yet.
         return 'ready';
       case 'on_the_way':
       case 'picked_up':
@@ -357,7 +327,6 @@ class VendorController extends GetxController {
       const oldOrderCols =
           'id, order_status, user_id, delivery_address, delivery_lat, delivery_lng, delivery_speed, has_prescription_items, prescription_status';
 
-      // Newest columns first; older databases fall back step by step.
       const attempts = <(String, String)>[
         (workflowOrderCols,
             'quantity, price_at_time, selected_addons, addons_total, selected_size, selected_color, products(name)'),
@@ -380,7 +349,6 @@ class VendorController extends GetxController {
 
       final rawList = List<Map<String, dynamic>>.from(data);
 
-      // Rider name / phone for orders that already have a rider.
       final riderIds = rawList
           .map((o) => o['orders'] is Map ? o['orders']['rider_id'] : null)
           .where((id) => id != null)
@@ -414,12 +382,8 @@ class VendorController extends GetxController {
       final active = list.where((o) => !finished(o)).toList();
       final history = list.where(finished).toList();
 
-      // A store that does not answer within 30 minutes loses the order, so
-      // the customer is not left waiting (same rule as the app).
       final nowUtc = DateTime.now().toUtc();
       for (final o in active.toList()) {
-        // Prescription orders are exempt: their clock restarts at the
-        // pharmacy's review, so created_at would reject them on approval.
         if (o['status'] == pending && o['requires_prescription'] != true && o['created_at'] != null) {
           final created = DateTime.tryParse(o['created_at'].toString())?.toUtc();
           if (created != null && nowUtc.difference(created).inMinutes >= 30) {
@@ -438,7 +402,6 @@ class VendorController extends GetxController {
         }
       }
 
-      // Any order carrying prescription medicines proves this is a pharmacy.
       if (list.any((o) =>
           o['requires_prescription'] == true ||
           o['status'] == 'pending_prescription' ||
@@ -460,7 +423,6 @@ class VendorController extends GetxController {
     }
   }
 
-  /// Live tailoring jobs for this vendor (updates as customers book).
   void listenToTailoringJobs() {
     final user = _supabase.auth.currentUser;
     final email = user?.email;
@@ -484,18 +446,13 @@ class VendorController extends GetxController {
     });
   }
 
-  /// Kept for older callers: the stream above already keeps jobs live.
   Future<void> loadTailoringJobs() async => listenToTailoringJobs();
 
-  /// Re-reads the vendor's orders (used after reviewing a prescription etc.).
   Future<void> refreshOrders() async {
     final id = currentVendorId.value;
     if (id != null) await _refreshEnrichedOrders(id);
   }
 
-  /// Figures out whether this vendor is a pharmacy and/or a tailor.
-  /// Nothing in the database says so directly, so we look at several clues
-  /// and every clue is optional (a missing table/column never breaks it).
   Future<void> detectStoreKinds() async {
     final id = currentVendorId.value;
     if (id == null) return;
@@ -506,7 +463,6 @@ class VendorController extends GetxController {
         t.contains('pharm') || t.contains('medic') || t.contains('chemist') || t.contains('drug');
     bool hasTailor(String t) => t.contains('tailor') || t.contains('stitch');
 
-    // 1) Categories of the vendor's own products.
     try {
       final rows = await _supabase.from('products').select('category').eq('vendor_id', id) as List;
       for (final r in rows) {
@@ -516,7 +472,6 @@ class VendorController extends GetxController {
       }
     } catch (_) {}
 
-    // 2) Store type / name stored on the vendor or user row.
     try {
       final v = await _supabase.from('vendors').select().eq('user_id', id).maybeSingle();
       if (v != null) {
@@ -548,8 +503,6 @@ class VendorController extends GetxController {
       }
     } catch (_) {}
 
-    // 3) Real activity: this vendor already received prescriptions / tailoring
-    //    jobs, or has a tailoring shop profile.
     if (!pharm) {
       try {
         final r = await _supabase.from('prescriptions').select('id').eq('vendor_id', id).limit(1) as List;
@@ -577,8 +530,6 @@ class VendorController extends GetxController {
     isTailor.value = tailor;
     isFoodStore.value = await StoreKind.isFoodVendor(id);
   }
-
-  // ── Order actions (server workflow) ────────────────────────────────────
 
   dynamic _masterOrderId(Map<String, dynamic> vendorOrder) =>
       (vendorOrder['orders'] is Map ? vendorOrder['orders']['id'] : null) ?? vendorOrder['order_id'];
@@ -610,9 +561,6 @@ class VendorController extends GetxController {
 
   Future<WorkflowResult> markPreparing(Map<String, dynamic> vendorOrder) => _runAction(vendorOrder, 'preparing');
 
-  /// Order is packed. The server starts the rider search from the store.
-  /// The browser location is sent only as a hint; the store location saved
-  /// in Store Settings is used when it is not available.
   Future<WorkflowResult> markReady(Map<String, dynamic> vendorOrder) async {
     double? lat;
     double? lng;
@@ -631,8 +579,6 @@ class VendorController extends GetxController {
     return _runAction(vendorOrder, 'ready', lat: lat, lng: lng);
   }
 
-  /// Older entry point (status name instead of action). Kept so any caller
-  /// still goes through the server workflow.
   Future<void> updateOrderStatus(dynamic orderId, String newStatus) async {
     Map<String, dynamic>? match;
     for (final o in activeOrders) {

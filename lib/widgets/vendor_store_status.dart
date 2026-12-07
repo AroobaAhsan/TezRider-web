@@ -4,8 +4,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 import '../utils/store_time.dart';
 
-/// Open / closed switch and opening hours for the vendor's store.
-/// Columns used: users.is_store_open, opening_time, closing_time (phase 3).
 class VendorStoreStatusCard extends StatefulWidget {
   const VendorStoreStatusCard({super.key});
   @override

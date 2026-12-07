@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../utils/value_parsing.dart';
 
-/// One shop category, exactly as stored in the Supabase `categories` table
-/// (the same table the customer app reads): name, image_url, icon (emoji), sort_order.
 class ShopCategory {
   final String name;
   final String? imageUrl;
@@ -14,7 +12,6 @@ class ShopCategory {
 }
 
 class CategoryService {
-  /// Only used when the table is empty / unreachable, so the form is never blank.
   static const List<ShopCategory> fallback = [
     ShopCategory('Food', icon: '🍔', sortOrder: 1),
     ShopCategory('Grocery', icon: '🥦', sortOrder: 2),
@@ -30,14 +27,11 @@ class CategoryService {
     ),
   ];
 
-  /// Categories the app no longer offers. Hidden even if a row is still in the DB.
   static const Set<String> _removed = {'gift', 'gifts'};
   static bool isRemoved(String? name) => _removed.contains((name ?? '').trim().toLowerCase());
 
   static List<ShopCategory>? _cache;
 
-  /// Reads every category from the database (new ones included), sorted by sort_order.
-  /// Never throws: falls back to [fallback].
   static Future<List<ShopCategory>> load({bool refresh = false}) async {
     if (!refresh && _cache != null) return _cache!;
     try {
@@ -78,11 +72,9 @@ class CategoryService {
     return null;
   }
 
-  /// Emoji for a category name (works for categories added later too).
   static String emojiOf(String? name, [List<ShopCategory>? cats]) =>
       find(name, cats ?? _cache ?? fallback)?.icon ?? '📦';
 
-  /// Round picture if the category has one, otherwise its emoji.
   static Widget avatar(ShopCategory c, {double size = 22}) {
     final emoji = Center(child: Text(c.icon, style: TextStyle(fontSize: size * 0.8)));
     final url = c.imageUrl;

@@ -1,6 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Blocks suspended / blocked accounts from using the portal.
 class AccountGuard {
   static bool isRestricted(Map? rec) {
     final s = (rec?['account_status'] ?? 'active').toString();

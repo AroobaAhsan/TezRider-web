@@ -34,7 +34,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   bool   _saving     = false;
   XFile? _selectedImage;
 
-  /// Sizes / colours the customer picks from (clothing; same as the app).
   final List<String> _sizes = [];
   final List<String> _colors = [];
   final _customSizeCtrl = TextEditingController();
@@ -46,8 +45,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     return c.contains('pharma') || c.contains('medic');
   }
 
-  /// Vendor's own choice; until they touch the switch it follows the name
-  /// (masks, bandages ... need no prescription, medicines do).
   bool? _rxChoice;
   bool get _requiresRx => _rxChoice ?? !OtcItems.isOverTheCounter(_nameCtrl.text);
 
@@ -72,7 +69,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       _colors.addAll(ProductVariants.stringList(p['colors']));
       if (p['requires_prescription'] is bool) _rxChoice = p['requires_prescription'] as bool;
     }
-    // Refresh the prescription hint while the vendor types the name.
     _nameCtrl.addListener(() {
       if (_rxChoice == null && _isMedicineCategory && mounted) setState(() {});
     });
@@ -85,7 +81,6 @@ Future<void> _loadCategories() async {
       .map((c) => <String, dynamic>{'name': c.name, 'image_url': c.imageUrl, 'icon': c.icon})
       .toList();
   final existing = _isEditing ? widget.existing!['category']?.toString() : null;
-  // keep a product's current category selectable even if it is no longer in the table
   if (existing != null && existing.isNotEmpty && !list.any((c) => c['name'] == existing)) {
     list.add(<String, dynamic>{'name': existing, 'image_url': null, 'icon': CategoryService.emojiOf(existing)});
   }
@@ -115,8 +110,6 @@ Future<void> _loadCategories() async {
 
   final image = await picker.pickImage(
     source: ImageSource.gallery,
-    // Phone: resize big gallery photos. Chrome: keep the original file
-    // (the picker's web resizer produced "scaled_" files that failed to decode).
     maxWidth: kIsWeb ? null : 1000,
     maxHeight: kIsWeb ? null : 1000,
     imageQuality: kIsWeb ? null : 80,
@@ -134,7 +127,7 @@ Future<void> _loadCategories() async {
     final session = _supabase.auth.currentSession;
     if (session == null) {
       Get.snackbar('Error', 'Session expired, please login again');
-      Get.offAllNamed('/login'); // apna login route lagayein
+      Get.offAllNamed('/login');
       return;
     }
     if (session.isExpired) {
@@ -146,7 +139,7 @@ Future<void> _loadCategories() async {
     Get.offAllNamed('/login');
     return;
   }
-  
+
   final name = _nameCtrl.text.trim();
   final price = double.tryParse(_priceCtrl.text.trim());
 
@@ -166,7 +159,6 @@ Future<void> _loadCategories() async {
   setState(() => _saving = true);
 
   try {
-    // Current logged-in user
     final user = _supabase.auth.currentUser;
 
     debugPrint("USER = ${user?.email}");
@@ -183,7 +175,6 @@ Future<void> _loadCategories() async {
 
     debugPrint("Current User = ${user.email}");
 
-    // Get vendor ID from users table
     final userRecord = await UserLookup.byEmail(user.email!, columns: 'id, email, role');
 
     debugPrint("User Record = $userRecord");
@@ -199,7 +190,6 @@ Future<void> _loadCategories() async {
     final vendorId = userRecord['id'];
 
     debugPrint("Vendor ID = $vendorId");
-    // 🔍 RLS function test
     final vendorCheck = await _supabase.rpc(
      'is_current_vendor',
       params: {
@@ -212,13 +202,11 @@ Future<void> _loadCategories() async {
     debugPrint("Category = $_category");
     debugPrint("Product Name = $name");
 
-    // Keep the current photo when editing without choosing a new one.
     String imageUrl = _imageCtrl.text.trim();
 
 if (_selectedImage != null) {
   final bytes = await _selectedImage!.readAsBytes();
 
-  // safe filename: no spaces/brackets, correct extension
   final rawName = _selectedImage!.name;
   final ext = rawName.contains('.')
       ? rawName.split('.').last.toLowerCase()
@@ -265,7 +253,6 @@ if (_selectedImage != null) {
     };
 
     debugPrint("Data = $data");
-   
 
 if (vendorCheck != true) {
   throw Exception(
@@ -284,7 +271,6 @@ if (vendorCheck != true) {
     try {
       await write(data);
     } on PostgrestException catch (e) {
-      // Sizes / colours columns not added yet: save the rest and say so.
       final missingColumn = e.code == '42703' || e.code == 'PGRST204';
       if (!missingColumn) rethrow;
       await write(Map<String, dynamic>.from(data)..remove('sizes')..remove('colors'));
@@ -295,7 +281,6 @@ if (vendorCheck != true) {
       }
     }
     debugPrint("🔥 BEFORE GET BACK");
-
 
     Get.back();
 
@@ -309,7 +294,6 @@ if (vendorCheck != true) {
       borderRadius: 14,
       duration: const Duration(seconds: 2),
     );
-
   } catch (e) {
     debugPrint("SAVE ERROR = $e");
 
@@ -320,7 +304,6 @@ if (vendorCheck != true) {
       colorText: Colors.white,
       snackPosition: SnackPosition.BOTTOM,
     );
-
   } finally {
     if (mounted) {
       setState(() => _saving = false);
@@ -402,8 +385,6 @@ OutlinedButton.icon(
                 return GestureDetector(
                   onTap: () => setState(() {
                     _category = name;
-                    // New clothing product: start with the common sizes
-                    // ticked so customers always get a choice.
                     if (!_isEditing && ProductVariants.isClothingCategory(name) && _sizes.isEmpty) {
                       _sizes.addAll(['S', 'M', 'L', 'XL']);
                     }

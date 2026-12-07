@@ -17,15 +17,12 @@ class ProfileMediaService {
   static const publicBucket = 'avatars';
   static const privateBucket = 'cnic-documents';
 
-  /// Rider vehicle papers (driving licence, vehicle registration) have their
-  /// own private bucket; CNIC images stay in [privateBucket].
   static const riderDocsBucket = 'rider-documents';
   static const _riderDocKinds = {'licence_doc', 'vehicle_doc'};
 
   static String bucketForKind(String kind) =>
       _riderDocKinds.contains(kind) ? riderDocsBucket : privateBucket;
 
-  /// Bucket of a stored path, from its file name (`<kind>_<time>.<ext>`).
   static String bucketForPath(String path) {
     final file = path.split('/').last;
     return _riderDocKinds.any((k) => file.startsWith('${k}_')) ? riderDocsBucket : privateBucket;
@@ -67,7 +64,6 @@ class ProfileMediaService {
       await _db.storage.from(publicBucket).uploadBinary(
             path,
             bytes,
-            // Every upload gets a new file name, so it can be cached for a year.
             fileOptions: FileOptions(contentType: _mime(ext), upsert: true, cacheControl: '31536000'),
           );
       return MediaUploadResult.ok(_db.storage.from(publicBucket).getPublicUrl(path));
@@ -109,7 +105,6 @@ class ProfileMediaService {
               fileOptions: FileOptions(contentType: _mime(ext), upsert: false),
             );
       } on StorageException catch (e) {
-        // rider-documents bucket not created yet: keep using the old bucket.
         if (bucketForKind(kind) == privateBucket || !e.message.toLowerCase().contains('bucket not found')) {
           rethrow;
         }
@@ -133,8 +128,6 @@ class ProfileMediaService {
     if (path == null || path.isEmpty) return null;
     if (path.startsWith('http')) return path;
     final first = bucketForPath(path);
-    // Older licence / vehicle files were saved in cnic-documents.
-    // (Signing fails for a file that is not in the bucket, so the next is tried.)
     for (final bucket in {first, privateBucket}) {
       try {
         return await _db.storage.from(bucket).createSignedUrl(path, 300);

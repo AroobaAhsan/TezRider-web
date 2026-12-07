@@ -3,14 +3,11 @@ import 'package:get/get.dart';
 import '../controllers/auth_controller.dart';
 import '../theme/app_theme.dart';
 
-/// Width from which the dashboards switch from the phone layout
-/// (bottom bar) to the desktop layout (left navigation rail).
 const double kWebBreakpoint = 900;
 
 bool isWideLayout(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= kWebBreakpoint;
 
-/// Soft warm cream backdrop used behind desktop pages.
 const Color kWebBg = Color(0xFFF3EDE1);
 
 class WebNavItem {
@@ -20,7 +17,6 @@ class WebNavItem {
   const WebNavItem(this.icon, this.selectedIcon, this.label);
 }
 
-/// Curated expressive icon pairs per nav label.
 const Map<String, List<IconData>> _kNavIcons = {
   'overview': [Icons.grid_view_outlined, Icons.grid_view_rounded],
   'dashboard': [Icons.grid_view_outlined, Icons.grid_view_rounded],
@@ -37,9 +33,6 @@ const Map<String, List<IconData>> _kNavIcons = {
   'messages': [Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded],
 };
 
-/// Desktop shell inspired by modern multi-pane Dribbble dashboards:
-/// slim dark slate-teal navigation rail (collapsible/expandable) on the left,
-/// airy top bar with live status & profile chip, and main workspace on the right.
 class WebShell extends StatefulWidget {
   final String title;
   final String subtitle;
@@ -161,7 +154,6 @@ class _WebShellState extends State<WebShell> {
       ),
       child: Column(
         children: [
-          // Brand emblem + expand toggle
           Padding(
             padding: EdgeInsets.fromLTRB(_expanded ? 16 : 10, 18, _expanded ? 12 : 10, 14),
             child: _expanded

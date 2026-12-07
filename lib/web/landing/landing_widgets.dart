@@ -1,7 +1,5 @@
 part of '../web_landing_screen.dart';
 
-// Small private widgets and painters used only by the landing page.
-
 class _DarkChip extends StatelessWidget {
   final String text;
   const _DarkChip(this.text);

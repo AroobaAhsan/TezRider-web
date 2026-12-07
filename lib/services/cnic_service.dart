@@ -2,23 +2,18 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Handles upload and (admin-only) viewing of CNIC images.
-///
-/// Images go to the PRIVATE bucket `cnic-documents`. We store only the object
-/// *path* in the database, never a public URL. Admin gets short-lived signed
-/// URLs, so a leaked link stops working after a few minutes.
 enum CnicCheckStatus { ok, rejected, unavailable }
 
 class CnicCheck {
   final CnicCheckStatus status;
-  final String? message; // shown to the user when rejected
-  final String? number; // 13 digits read from the card (front only)
+  final String? message;
+  final String? number;
   const CnicCheck(this.status, {this.message, this.number});
 }
 
 class CnicService {
   static const bucket = 'cnic-documents';
-  static const maxBytes = 5 * 1024 * 1024; // 5 MB, also enforced by the bucket
+  static const maxBytes = 5 * 1024 * 1024;
 
   final _client = Supabase.instance.client;
 
@@ -34,9 +29,6 @@ class CnicService {
           ? 'image/webp'
           : 'image/jpeg';
 
-  /// Uploads one side ("front" / "back") from raw bytes (works on Android,
-  /// iOS and web). Returns the storage path or null.
-  /// [ownerId] is just the folder name for this applicant.
   Future<String?> uploadSide({
     required Uint8List bytes,
     required String fileName,
@@ -59,10 +51,6 @@ class CnicService {
     }
   }
 
-  /// Asks the `verify-cnic` Edge Function whether the photo is really a CNIC.
-  /// If the check cannot run (function not deployed, no internet, AI quota),
-  /// returns `unavailable` and signup continues; the admin still reviews
-  /// every photo by hand.
   Future<CnicCheck> verifyImage({
     required Uint8List bytes,
     required String fileName,
@@ -100,7 +88,6 @@ class CnicService {
     }
   }
 
-  /// Admin only (enforced by storage RLS). Valid for 5 minutes.
   Future<String?> signedUrl(String? path) async {
     if (path == null || path.isEmpty) return null;
     try {
@@ -111,7 +98,6 @@ class CnicService {
     }
   }
 
-  /// True if another account already uses this CNIC number.
   Future<bool> cnicAlreadyUsed(String formattedCnic) async {
     try {
       final r = await _client
@@ -121,7 +107,7 @@ class CnicService {
           .limit(1);
       return (r as List).isNotEmpty;
     } catch (_) {
-      return false; // DB unique index is the real guard
+      return false;
     }
   }
 }

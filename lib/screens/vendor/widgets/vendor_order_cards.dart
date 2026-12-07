@@ -7,15 +7,11 @@ import '../../../theme/app_theme.dart';
 import '../../../utils/product_variants.dart';
 import '../../../widgets/engaging_ui.dart';
 
-/// Order and tailoring-job cards shown on the vendor dashboard.
-
-/// Safely shortens an id string for display — never crashes on short ids.
 String shortOrderId(dynamic id, [int len = 6]) {
   final s = id?.toString() ?? '------';
   return s.length < len ? s : s.substring(0, len);
 }
 
-/// Badge / pill colour for a vendor order status.
 Color vendorOrderStatusColor(String s) {
   switch (s) {
     case 'pending':
@@ -45,7 +41,6 @@ Color vendorOrderStatusColor(String s) {
   }
 }
 
-/// Text for a vendor order status (same wording as the app).
 String vendorOrderStatusLabel(String s) {
   switch (s) {
     case 'pending':
@@ -86,7 +81,6 @@ String vendorOrderStatusLabel(String s) {
   }
 }
 
-/// Full-width action button of the order cards (filled or outlined).
 Widget vendorActionButton(String label, Color color, bool filled, VoidCallback onTap) {
   return SizedBox(
     width: double.infinity,
@@ -118,13 +112,10 @@ Widget vendorActionButton(String label, Color color, bool filled, VoidCallback o
   );
 }
 
-/// One order in the vendor's Orders queue, with its accept / reject /
-/// preparing / ready actions (server workflow, same as the app).
 class VendorOrderCard extends StatelessWidget {
   final Map<String, dynamic> order;
   final VendorController vendorCtrl;
 
-  /// Opens the prescription review screen for the given vendor id.
   final void Function(dynamic vendorId) onOpenPrescriptions;
 
   const VendorOrderCard({
@@ -370,7 +361,6 @@ class VendorOrderCard extends StatelessWidget {
     final items = (o['order_items'] as List?) ?? const [];
     final itemsSummary = items.map((it) {
       final p = it['products'] as Map<String, dynamic>?;
-      // Size / colour the customer picked (clothing).
       final variant = ProductVariants.describe(
         size: it['selected_size']?.toString(),
         color: it['selected_color']?.toString(),
@@ -583,7 +573,6 @@ class VendorOrderCard extends StatelessWidget {
   }
 }
 
-/// One stitching / alteration job in the Tailoring tab.
 class TailoringJobCard extends StatelessWidget {
   final Map<String, dynamic> job;
   final VendorController vendorCtrl;
@@ -641,7 +630,6 @@ class TailoringJobCard extends StatelessWidget {
                 timeago.format(date),
                 style: const TextStyle(color: AppColors.textHint, fontSize: 11, fontWeight: FontWeight.w500),
               ),
-            // New booking: accept (a rider collects the cloth) or decline.
             if (status == 'pending' || status == 'awaiting_tailor') ...[
               divider(),
               Row(children: [

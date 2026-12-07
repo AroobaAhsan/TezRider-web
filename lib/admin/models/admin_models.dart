@@ -1,8 +1,6 @@
 import '../../services/financial_service.dart';
 import '../../utils/value_parsing.dart';
 
-/// Admin-side models. They parse ids defensively (bigint ids arrive as int).
-
 class AdminOrder {
   final String id, userId;
   final String? vendorId, riderId, address, cancelReason;

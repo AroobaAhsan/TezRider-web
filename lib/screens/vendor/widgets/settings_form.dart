@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../theme/app_theme.dart';
 
-/// Shared pieces of the vendor "Store Settings" and "Account Settings" pages.
-
-/// Green app bar + centered, max 560px wide form list (or a spinner while loading).
 class VendorSettingsScaffold extends StatelessWidget {
   final String title;
   final bool loading;
@@ -37,7 +34,6 @@ class VendorSettingsScaffold extends StatelessWidget {
   }
 }
 
-/// White rounded card with a bold title, grouping related form fields.
 class SettingsSectionCard extends StatelessWidget {
   final String title;
   final List<Widget> children;
@@ -56,7 +52,6 @@ class SettingsSectionCard extends StatelessWidget {
       );
 }
 
-/// Outlined text-field decoration with a leading icon.
 InputDecoration settingsInputDecoration(String label, IconData icon, {String? hint, Widget? suffix}) =>
     InputDecoration(
       labelText: label,
@@ -66,7 +61,6 @@ InputDecoration settingsInputDecoration(String label, IconData icon, {String? hi
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     );
 
-/// Button label that turns into a small white spinner while [busy].
 class BusyButtonLabel extends StatelessWidget {
   final bool busy;
   final String label;

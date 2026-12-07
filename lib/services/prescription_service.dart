@@ -7,8 +7,6 @@ class PrescriptionService {
 
   static const bucket = 'prescriptions';
 
-  /// A viewable URL for a stored prescription. New rows (mobile app) hold a
-  /// path in the private `prescriptions` bucket; older rows hold a full URL.
   Future<String?> viewUrl(String stored) async {
     final s = stored.trim();
     if (s.isEmpty) return null;
@@ -21,10 +19,6 @@ class PrescriptionService {
     }
   }
 
-  /// Server-side review (same as the app): checks the caller is the vendor
-  /// and updates the prescription, store order, order and customer
-  /// notification together. Returns null when the function is not deployed,
-  /// so the caller can fall back to the older direct updates.
   Future<bool?> _reviewOnServer(String prescriptionId, {required bool approve, String? notes}) async {
     try {
       await _supabase.rpc('review_prescription', params: {
@@ -43,7 +37,6 @@ class PrescriptionService {
     }
   }
 
-  /// Upload Prescription
   Future<PrescriptionModel?> uploadPrescription({
     required String vendorOrderId,
     required String customerId,
@@ -99,7 +92,6 @@ class PrescriptionService {
     }
   }
 
-  /// Record Customer Declaration for Non-Prescription (OTC) Medicines
   Future<bool> recordCustomerDeclaration({
     required String orderId,
     required String customerId,
@@ -133,7 +125,6 @@ class PrescriptionService {
     }
   }
 
-  /// Fetch prescriptions uploaded by a customer
   Future<List<PrescriptionModel>> getPrescriptionsByCustomer(
       String customerId) async {
     try {
@@ -152,7 +143,7 @@ class PrescriptionService {
       debugPrint('getPrescriptionsByCustomer Error: $e');
       return [];
     }
-  }  /// Fetch pending prescriptions for a vendor
+  }
   Future<List<Map<String, dynamic>>> getPendingPrescriptionsForVendor(
       String vendorId) async {
     try {
@@ -164,8 +155,6 @@ class PrescriptionService {
           .eq('status', 'pending')
           .order('uploaded_at', ascending: true);
 
-      // The app stores the photo's path in the private `prescriptions`
-      // bucket; turn it into a short-lived link the pharmacy can open.
       final rows = List<Map<String, dynamic>>.from(response);
       for (final r in rows) {
         final stored = (r['prescription_image_url'] ?? r['image_url'] ?? '').toString();
@@ -178,7 +167,6 @@ class PrescriptionService {
     }
   }
 
-  /// Approve Prescription
   Future<bool> approvePrescription(
     String prescriptionId,
     String vendorId,
@@ -202,7 +190,6 @@ class PrescriptionService {
           .select('order_id, vendor_order_id, customer_id')
           .maybeSingle();
 
-      // Synchronize order status
       final orderId = updated?['order_id'];
       if (orderId != null) {
         try {
@@ -243,7 +230,6 @@ class PrescriptionService {
     }
   }
 
-  /// Reject Prescription
   Future<bool> rejectPrescription(
     String prescriptionId,
     String vendorId,
@@ -267,7 +253,6 @@ class PrescriptionService {
           .select('order_id, vendor_order_id, customer_id')
           .maybeSingle();
 
-      // Synchronize order status
       final orderId = updated?['order_id'];
       if (orderId != null) {
         try {

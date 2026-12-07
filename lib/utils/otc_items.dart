@@ -1,7 +1,3 @@
-/// Pharmacy items sold without a prescription (masks, bandages ...).
-/// Used to pre-set the vendor's "Prescription required" switch; the vendor
-/// can still change it. Same list as the mobile app and tez_is_otc_name() in
-/// migrations/prescription_mandatory_medicine_migration.sql.
 class OtcItems {
   OtcItems._();
 

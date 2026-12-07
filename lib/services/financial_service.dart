@@ -5,7 +5,7 @@ import '../utils/value_parsing.dart';
 class FeeConfig {
   final double companyCommissionPercent;
   final double riderSharePercent;
-  final String submissionFeeMode; // 'percentage' | 'fixed'
+  final String submissionFeeMode;
   final double submissionFeeValue;
 
   const FeeConfig({
@@ -150,7 +150,6 @@ class FinancialService {
     return _voidStatuses.contains(os) || ps == 'failed' || ps == 'refunded';
   }
 
-  /// Calculates the customer-facing submission / service fee from order subtotal.
   static double computeSubmissionFee(double subtotal, FeeConfig config) {
     if (subtotal <= 0 || config.submissionFeeValue <= 0) return 0.0;
     if (config.submissionFeeMode == 'fixed') {
@@ -159,8 +158,6 @@ class FinancialService {
     return round2(subtotal * (config.submissionFeeValue / 100.0));
   }
 
-  /// Computes automatic company commission and rider net share for a delivery.
-  /// Example: Rs. 200 delivery at 10% company / 90% rider -> company Rs. 20, rider Rs. 180.
   static CommissionBreakdown computeCommissionBreakdown({
     required double deliveryAmount,
     required String orderStatus,
@@ -228,7 +225,6 @@ class FinancialService {
     );
   }
 
-  /// Loads current Admin-configured commission & submission fee settings from Supabase.
   static Future<FeeConfig> loadFeeConfig() async {
     try {
       final rpcRes = await _db.rpc('get_platform_fee_config');
@@ -236,7 +232,6 @@ class FinancialService {
         return FeeConfig.fromJson(Map<String, dynamic>.from(rpcRes));
       }
     } catch (_) {
-      // Fallback to direct app_settings query when RPC isn't installed yet
     }
 
     try {
@@ -262,7 +257,6 @@ class FinancialService {
     }
   }
 
-  /// Admin save: persists commission percentages + submission fee mode/value in Supabase.
   static Future<String?> saveFeeConfig(FeeConfig config) async {
     final total = round2(config.companyCommissionPercent + config.riderSharePercent);
     if ((total - 100.0).abs() > 0.01) {
@@ -288,7 +282,6 @@ class FinancialService {
       }
       return null;
     } catch (_) {
-      // Backward-compatible fallback if RPC migration isn't applied yet
       try {
         final entries = {
           'company_commission_percent': config.companyCommissionPercent.toString(),
@@ -320,7 +313,6 @@ class FinancialService {
     }
   }
 
-  /// Synchronizes an order's commission and rider share idempotently (no duplicate writes).
   static Future<void> syncOrderFinancials({
     required dynamic orderId,
     required double deliveryFee,
@@ -338,7 +330,6 @@ class FinancialService {
       final existingStatus = (current['commission_status'] ?? 'pending').toString().toLowerCase();
       final effectiveDelivery = deliveryFee > 0 ? deliveryFee : asDouble(current['fare']);
 
-      // Prevent duplicate calculation if already calculated and order remains delivered/paid
       if (orderStatus.toLowerCase() == 'delivered' &&
           existingStatus == 'calculated' &&
           paymentStatus.toLowerCase() != 'failed' &&
@@ -370,11 +361,9 @@ class FinancialService {
 
       await _db.from('orders').update(updateMap).eq('id', orderId);
     } catch (_) {
-      // Safe no-op if extended financial columns haven't been added to orders yet
     }
   }
 
-  /// Syncs any delivered/cancelled/refunded orders missing commission values (Admin action).
   static Future<String> syncPendingCommissions() async {
     try {
       final rpcRes = await _db.rpc('recalculate_eligible_order_commissions');
@@ -383,7 +372,6 @@ class FinancialService {
       }
     } catch (_) {}
 
-    // Fallback idempotent client sync for delivered/cancelled/refunded rows
     try {
       List rows;
       bool extendedSchemaAvailable = true;
@@ -435,7 +423,6 @@ class FinancialService {
     }
   }
 
-  /// Loads real platform metrics for the pre-login landing page strictly from Supabase.
   static Future<LandingStats> loadPublicLandingStats() async {
     try {
       final rpcRes = await _db.rpc('get_public_landing_stats');
@@ -443,7 +430,6 @@ class FinancialService {
         return LandingStats.fromJson(Map<String, dynamic>.from(rpcRes));
       }
     } catch (_) {
-      // Fallback to direct public/anon queries when RPC hasn't been deployed yet
     }
 
     int partnerStores = 0;

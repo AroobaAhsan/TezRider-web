@@ -6,12 +6,8 @@ import '../services/user_lookup.dart';
 import '../theme/app_theme.dart';
 import 'vendor_signup_validator.dart';
 
-// Kept for existing imports of VendorSignupValidator from this file.
 export 'vendor_signup_validator.dart';
 
-/// Sign-in / Vendor-registration page of the web portal matching the TezRider
-/// visual language: role selector dropdown for Admin (blue, sign-in only) &
-/// Vendor (green-orange, Sign In + Create Account tabs).
 class WebLoginScreen extends StatefulWidget {
   final String? initialRole;
   const WebLoginScreen({super.key, this.initialRole});
@@ -209,7 +205,6 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
 
       final needsConfirmation = res.session == null;
       if (!needsConfirmation) {
-        // Unapproved vendor accounts must wait for admin approval before portal access.
         await AccountGuard.signOutRestricted();
       }
 
@@ -278,7 +273,6 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
     if (mounted) setState(() => _error = msg);
   }
 
-  /// Decides where the signed-in account may go.
   Future<void> _enter(String email) async {
     try {
       final rec = await UserLookup.byEmail(email, columns: '*');
@@ -329,7 +323,6 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
     }
   }
 
-  // Vendor login uses the app's vendor colours (beige / camel).
   static const _vendorCamel = Color(0xFFA67C52);
   static const _vendorTile = Color(0xFFF1E3C6);
   static const _vendorBorder = Color(0xFFEAE3D2);
@@ -339,7 +332,6 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
   Color get _roleColor => _isVendorRole ? _vendorCamel : AppColors.roleAdmin;
 
   List<Color> get _heroGradient => _isVendorRole
-      // Same as the app header: dark brown fading into camel.
       ? [Color.lerp(_vendorCamel, Colors.black, 0.55)!, _vendorCamel]
       : const [Color(0xFF0E294B), Color(0xFF1A4B8C), Color(0xFF2563EB)];
 
