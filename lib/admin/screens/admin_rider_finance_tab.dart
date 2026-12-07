@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../services/payout_account_service.dart';
 import '../../services/rider_finance_service.dart';
 import '../../services/vendor_finance_live.dart';
 import '../../theme/app_theme.dart';
@@ -7,6 +8,7 @@ import '../../widgets/engaging_ui.dart';
 import '../../widgets/vendor_finance_widgets.dart';
 import '../controllers/admin_ops_controller.dart';
 import '../widgets/admin_common.dart';
+import '../widgets/payout_account_box.dart';
 import '../widgets/commission_settings_dialog.dart';
 
 class AdminRiderFinanceTab extends StatefulWidget {
@@ -23,6 +25,7 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
   String? _error;
   AdminRiderFinance _fin = const AdminRiderFinance(10, []);
   List<RiderPayout> _payouts = [];
+  Map<String, PayoutAccount> _accounts = {};
   String _period = 'all';
   String _payoutFilter = 'open';
   String _query = '';
@@ -37,6 +40,7 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
       tables: const {
         'rider_payouts': null,
         'rider_cod_settlements': null,
+        'rider_payout_accounts': null,
         'app_settings': null,
       },
     )..start();
@@ -68,6 +72,7 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
     final payouts = await RiderFinanceService.payouts();
     _fin = fin;
     _payouts = payouts;
+    _accounts = await PayoutAccountService.loadAll(vendors: false);
   }
 
   Future<void> _load() async {
@@ -360,6 +365,12 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
             ),
           ],
           const SizedBox(height: 12),
+          PayoutAccountBox(
+            account: _accounts[r.riderUserId],
+            onVerify: () => _reviewAccount(r.riderUserId, true),
+            onReject: () => _reviewAccount(r.riderUserId, false),
+          ),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -504,7 +515,9 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
 
   Future<void> _createPayout(RiderFinanceRow r) async {
     const methods = ['Bank transfer', 'JazzCash', 'Easypaisa', 'Cash', 'Other'];
-    String method = methods.first;
+    final account = _accounts[r.riderUserId];
+    String method = account?.payoutMethodOption ?? methods.first;
+    if (!methods.contains(method)) method = methods.first;
     final note = TextEditingController();
     final key = 'rider-${r.riderUserId}-${DateTime.now().microsecondsSinceEpoch}';
     final ok = await Get.dialog<bool>(StatefulBuilder(builder: (ctx, setS) {
@@ -520,6 +533,16 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
               '"pending". The exact amount is calculated by the server.',
               style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
+            const SizedBox(height: 12),
+            const Text('Send the money to:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            PayoutAccountBox(account: account, compact: true),
+            if (account != null && !account.isVerified)
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text('This account is not verified yet. Check the number before sending money.',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.warning, fontWeight: FontWeight.w600)),
+              ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: method,
@@ -550,6 +573,23 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
         ));
   }
 
+  Future<void> _reviewAccount(String userId, bool approve) async {
+    String? reason;
+    if (!approve) {
+      reason = await askReason(
+        title: 'Reject payout account',
+        message: 'The rider will be asked to correct their JazzCash / Easypaisa / bank details.',
+        confirmLabel: 'Reject',
+        color: AppColors.error,
+      );
+      if (reason == null) return;
+    }
+    await _act(() async {
+      final (ok, msg) = await PayoutAccountService.review(userId, approve: approve, reason: reason);
+      return RiderFinanceResult(ok, msg);
+    });
+  }
+
   Future<void> _completePayout(RiderPayout p) async {
     final ref = TextEditingController(text: p.reference ?? '');
     final ok = await Get.dialog<bool>(StatefulBuilder(builder: (ctx, setS) {
@@ -566,6 +606,8 @@ class _AdminRiderFinanceTabState extends State<AdminRiderFinanceTab> {
               'Completed payouts cannot be changed.',
               style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
+            const SizedBox(height: 10),
+            PayoutAccountBox(account: _accounts[p.riderUserId], compact: true),
             const SizedBox(height: 12),
             TextField(
               controller: ref,

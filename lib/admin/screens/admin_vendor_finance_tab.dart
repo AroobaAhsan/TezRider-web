@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../services/payout_account_service.dart';
 import '../../services/vendor_finance_live.dart';
 import '../../services/vendor_finance_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/engaging_ui.dart';
 import '../controllers/admin_ops_controller.dart';
 import '../widgets/admin_common.dart';
+import '../widgets/payout_account_box.dart';
 import '../../widgets/vendor_finance_widgets.dart';
 
 class AdminVendorFinanceTab extends StatefulWidget {
@@ -22,6 +24,7 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
   String? _error;
   AdminVendorFinance _fin = const AdminVendorFinance(0, []);
   List<VendorPayout> _payouts = [];
+  Map<String, PayoutAccount> _accounts = {};
   String _period = 'all';
   String _payoutFilter = 'open';
   String _query = '';
@@ -31,7 +34,13 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
   void initState() {
     super.initState();
     _load();
-    _live = VendorFinanceLive(onChange: _silentReload)..start();
+    _live = VendorFinanceLive(
+      onChange: _silentReload,
+      tables: const {
+        ...VendorFinanceLive.vendorTables,
+        'vendor_payout_accounts': null,
+      },
+    )..start();
   }
 
   @override
@@ -46,10 +55,12 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
       final (from, to) = _range;
       final fin = await VendorFinanceService.adminSummary(from: from, to: to);
       final payouts = await VendorFinanceService.payouts();
+      final accounts = await PayoutAccountService.loadAll(vendors: true);
       if (!mounted) return;
       setState(() {
         _fin = fin;
         _payouts = payouts;
+        _accounts = accounts;
         _error = null;
       });
     } catch (_) {}
@@ -80,6 +91,7 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
       final payouts = await VendorFinanceService.payouts();
       _fin = fin;
       _payouts = payouts;
+      _accounts = await PayoutAccountService.loadAll(vendors: true);
     } catch (e) {
       _error = e.toString();
     }
@@ -434,6 +446,12 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
             ),
           ],
           const SizedBox(height: 12),
+          PayoutAccountBox(
+            account: _accounts[v.vendorUserId],
+            onVerify: () => _reviewAccount(v.vendorUserId, true),
+            onReject: () => _reviewAccount(v.vendorUserId, false),
+          ),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -677,7 +695,9 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
 
   Future<void> _createPayout(VendorFinanceRow row) async {
     const methods = ['Bank transfer', 'JazzCash', 'Easypaisa', 'Cash', 'Other'];
-    String method = methods.first;
+    final account = _accounts[row.vendorUserId];
+    String method = account?.payoutMethodOption ?? methods.first;
+    if (!methods.contains(method)) method = methods.first;
     final note = TextEditingController();
     final key = '${row.vendorUserId}-${DateTime.now().microsecondsSinceEpoch}';
     final ok = await Get.dialog<bool>(StatefulBuilder(builder: (ctx, setS) {
@@ -693,6 +713,16 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
               '"pending". The exact amount is calculated by the server.',
               style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
+            const SizedBox(height: 12),
+            const Text('Send the money to:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            PayoutAccountBox(account: account, compact: true),
+            if (account != null && !account.isVerified)
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text('This account is not verified yet. Check the number before sending money.',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.warning, fontWeight: FontWeight.w600)),
+              ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: method,
@@ -723,6 +753,23 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
         ));
   }
 
+  Future<void> _reviewAccount(String userId, bool approve) async {
+    String? reason;
+    if (!approve) {
+      reason = await askReason(
+        title: 'Reject payout account',
+        message: 'The vendor will be asked to correct their JazzCash / Easypaisa / bank details.',
+        confirmLabel: 'Reject',
+        color: AppColors.error,
+      );
+      if (reason == null) return;
+    }
+    await _act(() async {
+      final (ok, msg) = await PayoutAccountService.review(userId, approve: approve, reason: reason);
+      return FinanceResult(ok, msg);
+    });
+  }
+
   Future<void> _completePayout(VendorPayout p) async {
     final ref = TextEditingController(text: p.reference ?? '');
     final ok = await Get.dialog<bool>(StatefulBuilder(builder: (ctx, setS) {
@@ -739,6 +786,8 @@ class _AdminVendorFinanceTabState extends State<AdminVendorFinanceTab> {
               'Completed payouts cannot be changed.',
               style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
+            const SizedBox(height: 10),
+            PayoutAccountBox(account: _accounts[p.vendorUserId], compact: true),
             const SizedBox(height: 12),
             TextField(
               controller: ref,
